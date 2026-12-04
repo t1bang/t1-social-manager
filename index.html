@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T1 Social Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151515;color:#fafafa;font:16px system-ui}main{max-width:1100px;margin:auto;padding:32px 20px}header{border-bottom:4px solid #ed343c;margin-bottom:24px}h1{font-size:clamp(2rem,7vw,4rem);margin:0 0 12px;text-transform:uppercase}form,section{background:#222;padding:20px;border-radius:12px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:block;margin-bottom:12px}input,select,textarea,button{font:inherit;color:inherit;background:#333;border:1px solid #777;border-radius:5px;padding:9px}label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}button{cursor:pointer;background:#ba222b;margin-right:8px}textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #666;white-space:pre-wrap;overflow-wrap:anywhere}section{overflow:auto}p{line-height:1.5}
+</style>
+<main>
+<header><h1>T1 Social Manager</h1></header>
+<form id="planner">
+<h2>Bulk campaign planner</h2>
+<p>Meta publishing setup is pending. Generate a schedule preview or export a draft for review.</p>
+<div class="grid">
+<label>Brand<select name="brand"><option>Iowa Music Awards</option><option>Tone Da Boss</option><option>T1 Entertainment</option><option>Iowa Summer Jam</option><option>Big Bang</option></select></label>
+<label>Start date (Central)<input type="date" name="date" required></label>
+<label>First post (Central)<input type="time" name="time" value="18:00" required></label>
+<label>Posts per day<input type="number" name="count" min="1" max="24" value="5" required></label>
+<label>Minutes between posts<input type="number" name="interval" min="1" max="1440" value="15" required></label>
+</div>
+<label><input type="checkbox" name="platform" value="Facebook" checked> Facebook</label>
+<label><input type="checkbox" name="platform" value="Instagram" checked> Instagram</label>
+<label>One post per line. Use Category | Caption | Media URL. Caption and media URL can be filled in later.
+<textarea name="posts" required>Rock
+Hip Hop
+Country
+Pop
+R&amp;B</textarea></label>
+<button>Preview schedule</button><button type="button" id="save" disabled>Export draft (JSON)</button>
+<p id="status" role="status"></p>
+</form>
+<section id="preview" hidden><h2>Draft schedule</h2><table><thead><tr><th>Central date and time</th><th>Category</th><th>Caption</th><th>Media URL</th><th>Platforms</th></tr></thead><tbody></tbody></table></section>
+</main>
+<script>
+const form = document.querySelector('#planner');
+const preview = document.querySelector('#preview');
+const save = document.querySelector('#save');
+const status = document.querySelector('#status');
+const zone = 'America/Chicago';
+const centralDate = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit'});
+form.elements.date.value = centralDate.format(new Date());
+let draft;
+form.addEventListener('input', () => {
+  draft = undefined;
+  save.disabled = true;
+  preview.hidden = true;
+  status.textContent = '';
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const platforms = fields.getAll('platform');
+  const [hour, minute] = fields.get('time').split(':').map(Number);
+  const startMinute = hour * 60 + minute;
+  const count = Number(fields.get('count'));
+  const interval = Number(fields.get('interval'));
+  const lines = fields.get('posts').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (!platforms.length || !lines.length) {
+    status.textContent = 'Choose a platform and enter at least one post.';
+    return;
+  }
+  if (startMinute + (Math.min(count, lines.length) - 1) * interval >= 1440) {
+    status.textContent = 'Adjust the schedule so each day’s posts fit before midnight.';
+    return;
+  }
+  const posts = lines.map((line, index) => {
+    const [category, caption = '', mediaUrl = ''] = line.split('|').map(value => value.trim());
+    const date = new Date(fields.get('date') + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + Math.floor(index / count));
+    const minutes = startMinute + (index % count) * interval;
+    const time = [Math.floor(minutes / 60), minutes % 60].map(value => String(value).padStart(2, '0')).join(':');
+    return {date:date.toISOString().slice(0, 10), time, category, caption, mediaUrl};
+  });
+  if (posts.some(post => !post.category) || lines.some(line => line.split('|').length > 3)) {
+    status.textContent = 'Include a category on each line and use up to two pipe separators.';
+    return;
+  }
+  draft = {brand:fields.get('brand'), timezone:zone, platforms, posts};
+  const body = preview.querySelector('tbody');
+  body.replaceChildren();
+  for (const post of posts) {
+    const row = body.insertRow();
+    for (const value of [post.date + ' ' + post.time, post.category, post.caption, post.mediaUrl, platforms.join(', ')]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  preview.hidden = false;
+  save.disabled = false;
+  const missing = posts.filter(post => !post.caption || !post.mediaUrl).length;
+  status.textContent = posts.length + ' draft posts for ' + draft.brand + '. ' + missing + ' still need a caption or media URL.';
+});
+save.addEventListener('click', () => {
+  if (!draft) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = draft.brand.toLowerCase().replaceAll(' ', '-') + '-campaign.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</html>
