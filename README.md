@@ -5,7 +5,7 @@ Plans and schedules posts for T1 brands. For the Iowa Music Awards it builds one
 ## How it works
 - `index.html`: the planner page. "Build IMA category posts" makes the category posts; "Test publish" checks them without posting.
 - `data/ima-public.json`: current categories and past winners, built from the IMA site's content.
-- `data/ima-entrants.json`: submitted artists and their social handles. Not stored in git; rebuild it with `node scripts/build-ima-data.mjs <path to iowa-music-awards/content>` and include it in the Vercel deployment.
+- `data/ima-entrants.json`: submitted artists and their social handles. Not stored in git; rebuild it with `node scripts/build-ima-data.mjs <path to iowa-music-awards/content>` and either include it in the Vercel deployment or paste its contents into the `IMA_ENTRANTS_JSON` setting in Vercel (served by `api/entrants.js`).
 - `api/publish.js`: checks a campaign. With live posting on, it schedules Facebook posts through Meta's Graph API.
 - `api/cron.js`: daily run at about 6 PM Central that posts that day's Instagram items from `data/schedule.json` (Instagram's API can't schedule ahead).
 

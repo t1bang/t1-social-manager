@@ -72,7 +72,7 @@ document.querySelector('#ima').addEventListener('click', async () => {
   const s = settings();
   if (!s.platforms.length) { status.textContent = 'Choose a platform first.'; return; }
   status.textContent = 'Loading IMA categories…';
-  const [pub, entrants] = await Promise.all([getJson('./data/ima-public.json'), getJson('./data/ima-entrants.json')]);
+  const [pub, entrants] = await Promise.all([getJson('./data/ima-public.json'), getJson('./data/ima-entrants.json').then(e => e || getJson('./api/entrants'))]);
   if (!pub) { status.textContent = 'Could not load the IMA category list.'; return; }
   let posts;
   try { posts = schedulePosts(buildCampaign(pub, entrants), s); } catch (e) { status.textContent = e.message; return; }
