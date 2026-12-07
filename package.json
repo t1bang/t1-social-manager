@@ -1,0 +1,9 @@
+{
+  "name": "t1-social-manager",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-ima-data": "node scripts/build-ima-data.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

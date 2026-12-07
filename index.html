@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T1 Social Manager</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#151515;color:#fafafa;font:16px system-ui}main{max-width:1100px;margin:auto;padding:32px 20px}header{border-bottom:4px solid #ed343c;margin-bottom:24px}h1{font-size:clamp(2rem,7vw,4rem);margin:0 0 12px;text-transform:uppercase}form,section{background:#222;padding:20px;border-radius:12px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:block;margin-bottom:12px}input,select,textarea,button{font:inherit;color:inherit;background:#333;border:1px solid #777;border-radius:5px;padding:9px}label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}button{cursor:pointer;background:#ba222b;margin-right:8px}textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #666;white-space:pre-wrap;overflow-wrap:anywhere}section{overflow:auto}p{line-height:1.5}
+*{box-sizing:border-box}body{margin:0;background:#151515;color:#fafafa;font:16px system-ui}main{max-width:1100px;margin:auto;padding:32px 20px}header{border-bottom:4px solid #ed343c;margin-bottom:24px}h1{font-size:clamp(2rem,7vw,4rem);margin:0 0 12px;text-transform:uppercase}form,section{background:#222;padding:20px;border-radius:12px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:block;margin-bottom:12px}input,select,textarea,button{font:inherit;color:inherit;background:#333;border:1px solid #777;border-radius:5px;padding:9px}label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}button{cursor:pointer;background:#ba222b;margin-right:8px}textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #666;white-space:pre-wrap;overflow-wrap:anywhere}section{overflow:auto}p{line-height:1.5}td textarea{min-height:220px;min-width:260px;font-size:14px}td input{width:100%;min-width:200px}.muted{color:#bbb;font-size:14px}.bad{color:#ff8a8a}.ok{color:#8fe39a}
 </style>
 <main>
 <header><h1>T1 Social Manager</h1></header>
 <form id="planner">
 <h2>Bulk campaign planner</h2>
-<p>Meta publishing setup is pending. Generate a schedule preview or export a draft for review.</p>
+<p>Build a schedule, test it, and export it. Nothing posts to Facebook or Instagram until live posting is switched on.</p>
 <div class="grid">
 <label>Brand<select name="brand"><option>Iowa Music Awards</option><option>Tone Da Boss</option><option>T1 Entertainment</option><option>Iowa Summer Jam</option><option>Big Bang</option></select></label>
 <label>Start date (Central)<input type="date" name="date" required></label>
@@ -26,77 +26,89 @@ Hip Hop
 Country
 Pop
 R&amp;B</textarea></label>
-<button>Preview schedule</button><button type="button" id="save" disabled>Export draft (JSON)</button>
+<button>Preview schedule</button><button type="button" id="ima">Build IMA category posts</button><button type="button" id="save" disabled>Export draft (JSON)</button><button type="button" id="test" disabled>Test publish (nothing posts)</button>
 <p id="status" role="status"></p>
 </form>
 <section id="preview" hidden><h2>Draft schedule</h2><table><thead><tr><th>Central date and time</th><th>Category</th><th>Caption</th><th>Media URL</th><th>Platforms</th></tr></thead><tbody></tbody></table></section>
+<section id="imaPreview" hidden><h2>IMA category posts</h2><p class="muted" id="imaNote"></p><table><thead><tr><th>Central date and time</th><th>Category and song</th><th>Caption (edit freely)</th><th>Video or picture link</th><th>Test result</th></tr></thead><tbody></tbody></table></section>
 </main>
-<script>
+<script type="module">
+import {buildCampaign} from './lib/ima.mjs';
+import {schedulePosts} from './lib/schedule.mjs';
 const form = document.querySelector('#planner');
 const preview = document.querySelector('#preview');
+const imaPreview = document.querySelector('#imaPreview');
 const save = document.querySelector('#save');
+const test = document.querySelector('#test');
 const status = document.querySelector('#status');
 const zone = 'America/Chicago';
-const centralDate = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit'});
-form.elements.date.value = centralDate.format(new Date());
+form.elements.date.value = new Intl.DateTimeFormat('en-CA', {timeZone: zone}).format(new Date());
 let draft;
-form.addEventListener('input', () => {
-  draft = undefined;
-  save.disabled = true;
-  preview.hidden = true;
-  status.textContent = '';
-});
+const settings = () => {
+  const f = new FormData(form);
+  return {fields: f, platforms: f.getAll('platform'), date: f.get('date'), time: f.get('time'), count: Number(f.get('count')), interval: Number(f.get('interval'))};
+};
+const reset = () => { draft = undefined; save.disabled = test.disabled = true; preview.hidden = imaPreview.hidden = true; status.textContent = ''; };
+form.addEventListener('input', reset);
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const fields = new FormData(form);
-  const platforms = fields.getAll('platform');
-  const [hour, minute] = fields.get('time').split(':').map(Number);
-  const startMinute = hour * 60 + minute;
-  const count = Number(fields.get('count'));
-  const interval = Number(fields.get('interval'));
-  const lines = fields.get('posts').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  if (!platforms.length || !lines.length) {
-    status.textContent = 'Choose a platform and enter at least one post.';
-    return;
-  }
-  if (startMinute + (Math.min(count, lines.length) - 1) * interval >= 1440) {
-    status.textContent = 'Adjust the schedule so each day’s posts fit before midnight.';
-    return;
-  }
-  const posts = lines.map((line, index) => {
-    const [category, caption = '', mediaUrl = ''] = line.split('|').map(value => value.trim());
-    const date = new Date(fields.get('date') + 'T00:00:00Z');
-    date.setUTCDate(date.getUTCDate() + Math.floor(index / count));
-    const minutes = startMinute + (index % count) * interval;
-    const time = [Math.floor(minutes / 60), minutes % 60].map(value => String(value).padStart(2, '0')).join(':');
-    return {date:date.toISOString().slice(0, 10), time, category, caption, mediaUrl};
-  });
-  if (posts.some(post => !post.category) || lines.some(line => line.split('|').length > 3)) {
-    status.textContent = 'Include a category on each line and use up to two pipe separators.';
-    return;
-  }
-  draft = {brand:fields.get('brand'), timezone:zone, platforms, posts};
-  const body = preview.querySelector('tbody');
-  body.replaceChildren();
-  for (const post of posts) {
-    const row = body.insertRow();
-    for (const value of [post.date + ' ' + post.time, post.category, post.caption, post.mediaUrl, platforms.join(', ')]) {
-      row.insertCell().textContent = value;
-    }
-  }
-  preview.hidden = false;
-  save.disabled = false;
-  const missing = posts.filter(post => !post.caption || !post.mediaUrl).length;
+  const s = settings();
+  const lines = s.fields.get('posts').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!s.platforms.length || !lines.length) { status.textContent = 'Choose a platform and enter at least one post.'; return; }
+  if (lines.some(l => l.split('|').length > 3)) { status.textContent = 'Include a category on each line and use up to two pipe separators.'; return; }
+  let posts;
+  try { posts = schedulePosts(lines.map(l => { const [category, caption = '', mediaUrl = ''] = l.split('|').map(v => v.trim()); return {category, caption, mediaUrl}; }), s); }
+  catch (e) { status.textContent = e.message; return; }
+  if (posts.some(p => !p.category)) { status.textContent = 'Include a category on each line.'; return; }
+  draft = {brand: s.fields.get('brand'), timezone: zone, platforms: s.platforms, posts};
+  const body = preview.querySelector('tbody'); body.replaceChildren();
+  for (const p of posts) { const row = body.insertRow(); for (const v of [p.date + ' ' + p.time, p.category, p.caption, p.mediaUrl, s.platforms.join(', ')]) row.insertCell().textContent = v; }
+  imaPreview.hidden = true; preview.hidden = false; save.disabled = test.disabled = false;
+  const missing = posts.filter(p => !p.caption || !p.mediaUrl).length;
   status.textContent = posts.length + ' draft posts for ' + draft.brand + '. ' + missing + ' still need a caption or media URL.';
+});
+async function getJson(path) { const r = await fetch(path, {cache: 'no-store'}); return r.ok ? r.json() : null; }
+document.querySelector('#ima').addEventListener('click', async () => {
+  const s = settings();
+  if (!s.platforms.length) { status.textContent = 'Choose a platform first.'; return; }
+  status.textContent = 'Loading IMA categories…';
+  const [pub, entrants] = await Promise.all([getJson('./data/ima-public.json'), getJson('./data/ima-entrants.json')]);
+  if (!pub) { status.textContent = 'Could not load the IMA category list.'; return; }
+  let posts;
+  try { posts = schedulePosts(buildCampaign(pub, entrants), s); } catch (e) { status.textContent = e.message; return; }
+  form.elements.brand.value = 'Iowa Music Awards';
+  draft = {brand: 'Iowa Music Awards', timezone: zone, platforms: s.platforms, posts};
+  const body = imaPreview.querySelector('tbody'); body.replaceChildren();
+  posts.forEach((p, i) => {
+    const row = body.insertRow(); row.dataset.index = i;
+    row.insertCell().textContent = p.date + ' ' + p.time;
+    const cat = row.insertCell();
+    cat.textContent = p.category + '\n' + p.entrants.length + ' artists, ' + p.entrants.filter(e => e.instagram).length + ' with Instagram tags' + (p.song ? '\n🎵 "' + p.song.work + '" by ' + p.song.name + ' (' + p.song.year + ')' : '\nNo past winner song found');
+    const caption = document.createElement('textarea'); caption.value = p.caption; caption.dataset.field = 'caption'; row.insertCell().append(caption);
+    const media = document.createElement('input'); media.type = 'url'; media.placeholder = 'https://… video with the song'; media.dataset.field = 'mediaUrl'; row.insertCell().append(media);
+    row.insertCell().className = 'result';
+  });
+  body.oninput = e => { const row = e.target.closest('tr'), field = e.target.dataset.field; if (row && field) draft.posts[row.dataset.index][field] = field === 'mediaUrl' ? e.target.value.trim() : e.target.value; };
+  document.querySelector('#imaNote').textContent = entrants ? 'Artist tags come from the IMA submissions list built ' + new Date(entrants.builtAt).toLocaleDateString() + '. Artists without an Instagram link are named, not tagged.' : 'The artist list is not loaded in this copy, so posts have no artist tags yet.';
+  preview.hidden = true; imaPreview.hidden = false; save.disabled = test.disabled = false;
+  status.textContent = posts.length + ' IMA category posts built. Each one needs a video (with its song) or picture link before it can post.';
 });
 save.addEventListener('click', () => {
   if (!draft) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], {type:'application/json'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = draft.brand.toLowerCase().replaceAll(' ', '-') + '-campaign.json';
-  link.click();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], {type: 'application/json'}));
+  const link = document.createElement('a'); link.href = url; link.download = draft.brand.toLowerCase().replaceAll(' ', '-') + '-campaign.json'; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+test.addEventListener('click', async () => {
+  if (!draft) return;
+  status.textContent = 'Testing…';
+  try {
+    const r = await fetch('./api/publish', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...draft, dryRun: true})});
+    const out = await r.json();
+    if (!r.ok) throw new Error(out.error || 'Test failed.');
+    status.textContent = out.ready + ' ready, ' + out.needWork + ' need work. Mode: ' + out.mode + '.' + (out.missingSettings.length ? ' Not connected to Meta yet.' : '');
+    imaPreview.querySelectorAll('tbody tr').forEach((row, i) => { const res = out.results[i]; if (!res) return; const cell = row.querySelector('.result'); cell.className = 'result ' + (res.problems.length ? 'bad' : 'ok'); cell.textContent = [...res.problems, ...res.notes].join('\n') || 'Ready'; });
+  } catch (e) { status.textContent = e.message; }
 });
 </script>
 </html>
