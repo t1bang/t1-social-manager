@@ -80,3 +80,11 @@ test('library song match and Meta connect links', async () => {
   assert.match(res2.headers['Set-Cookie'], /meta_state=/);
   delete process.env.META_APP_ID; delete process.env.META_APP_SECRET;
 });
+
+test('artist list only served behind Vercel sign-in', async () => {
+  const {behindSignIn} = await import('../api/entrants.js');
+  assert.equal(behindSignIn({host: 't1-social-manager.vercel.app'}), true);
+  assert.equal(behindSignIn({host: 'social.t1entertainment.com'}), false);
+  assert.equal(behindSignIn({host: 't1-social-manager.vercel.app', 'x-forwarded-host': 'social.t1entertainment.com'}), false);
+  assert.equal(behindSignIn({}), false);
+});
