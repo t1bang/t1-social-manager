@@ -55,3 +55,28 @@ test('publish API only tests unless live posting is on', async () => {
   assert.match(out.mode, /nothing was posted/);
   assert.equal(out.results.length, posts.length);
 });
+
+test('library song match and Meta connect links', async () => {
+  const {pickLibraryTrack} = await import('../lib/meta.mjs');
+  const tracks = [{audio_id: '1', title: 'Rushin (Remix)', display_artist: 'Someone'}, {audio_id: '2', title: 'Rushin', display_artist: 'Mahayla Claiser'}];
+  assert.equal(pickLibraryTrack(tracks, {work: 'Rushin', name: 'Mahayla Claiser'}).audio_id, '2');
+  assert.equal(pickLibraryTrack(tracks, {work: 'Nope', name: 'X'}), null);
+  const {loginUrl, readCookie, esc} = await import('../lib/connect.mjs');
+  const u = new URL(loginUrl('123', 'https://x.vercel.app/api/meta/callback', 'abc'));
+  assert.equal(u.searchParams.get('client_id'), '123');
+  assert.ok(u.searchParams.get('scope').includes('instagram_content_publish'));
+  assert.equal(readCookie({headers: {cookie: 'a=1; meta_state=abc'}}, 'meta_state'), 'abc');
+  assert.equal(esc('<b>'), '&lt;b&gt;');
+  const login = (await import('../api/meta/login.js')).default;
+  const res = {headers: {}, setHeader(k, v) { this.headers[k] = v; return this; }, status(c) { this.code = c; return this; }, send(b) { this.body = b; }, writeHead(c, h) { this.code = c; Object.assign(this.headers, h); }, end() {}};
+  delete process.env.META_APP_ID;
+  login({headers: {host: 'x.vercel.app'}}, res);
+  assert.match(res.body, /META_APP_ID/);
+  process.env.META_APP_ID = '123'; process.env.META_APP_SECRET = 's';
+  const res2 = {...res, headers: {}};
+  login({headers: {host: 'x.vercel.app'}}, res2);
+  assert.equal(res2.code, 302);
+  assert.match(res2.headers.Location, /facebook\.com\/v22\.0\/dialog\/oauth/);
+  assert.match(res2.headers['Set-Cookie'], /meta_state=/);
+  delete process.env.META_APP_ID; delete process.env.META_APP_SECRET;
+});
