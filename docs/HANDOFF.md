@@ -50,3 +50,4 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 ## 2026-12-12 — Claude — Database connected
 - With owner approval, created Neon Postgres `t1-social-manager-db` (Free plan, Washington D.C./iad1, no Neon Auth) and connected it to the project for Production and Preview with prefix `NEON` (so `NEON_DATABASE_URL`, no per-deployment branches). Set `TOKEN_KEY` and `CRON_SECRET` (sensitive) in Vercel.
 - Branch `claude/neon-env-name`: `lib/db.mjs` reads `NEON_DATABASE_URL` too. npm test passes.
+- Deployed to production 2026-12-12: dpl_JgKihAzJHt1qK56BWKKBHqqSzb2R from main (1dea65c), READY. Verified live: `/api/auth/session` database true, setup needed (tables created); `/api/posts` 401 without sign-in. Next: owner creates the account at t1-social-manager.vercel.app, then Meta app setup.
