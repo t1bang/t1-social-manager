@@ -17,7 +17,7 @@ async function api(path, {method = 'GET', body} = {}) {
 // ---------- sign-in ----------
 let mode = 'login';
 function showAuth(s) {
-  $('#app').hidden = true; $('#accountBar').hidden = true; $('#auth').hidden = false;
+  $('#app').hidden = true; $('#authWrap').hidden = false; $('#auth').hidden = false;
   const form = $('#authForm');
   if (s && s.database === false) {
     $('#authTitle').textContent = 'Almost ready';
@@ -42,10 +42,11 @@ function showAuth(s) {
 }
 
 function showApp(s) {
-  $('#auth').hidden = true; $('#app').hidden = false; $('#accountBar').hidden = false;
+  $('#auth').hidden = true; $('#authWrap').hidden = true; $('#app').hidden = false;
   $('#who').textContent = 'Signed in as ' + s.username;
+  document.dispatchEvent(new CustomEvent('t1:signedin', {detail: s}));
   loadAccounts().then(loadQueue);
-  if (new URLSearchParams(location.search).get('connected')) $('#accStatus').textContent = 'Meta connected. Check each account is matched to the right brand.';
+  if (new URLSearchParams(location.search).get('connected')) { $('#accStatus').textContent = 'Meta connected. Check each account is matched to the right brand.'; location.hash = '#accounts'; }
 }
 
 $('#authForm').addEventListener('submit', async e => {
@@ -59,7 +60,7 @@ $('#authForm').addEventListener('submit', async e => {
   } catch (err) { $('#authStatus').textContent = err.message; }
 });
 
-$('#signout').addEventListener('click', async () => {
+for (const b of ['#signout', '#signout2']) $(b).addEventListener('click', async () => {
   await api('/api/auth/logout', {method: 'POST', body: {}}).catch(() => {});
   location.reload();
 });
@@ -87,6 +88,7 @@ async function loadAccounts() {
     qb.replaceChildren(el('option', {value: '', textContent: 'All brands'}), ...brands.map(b => el('option', {value: b.id, textContent: b.name})));
     qb.value = keep;
     const st = r.settings;
+    window.t1Accounts = r;
     const item = (ok, text) => el('li', {textContent: (ok ? '✅ ' : '⬜ ') + text});
     $('#setupList').replaceChildren(
       item(true, 'Database connected'),
@@ -171,6 +173,7 @@ async function loadQueue() {
     $('#qBody').replaceChildren(...(shown.length ? shown.map(row) : [el('tr', {}, el('td', {colSpan: 5, textContent: 'Nothing here yet.'}))]));
     const counts = shown.reduce((m, p) => (m[p.status] = (m[p.status] || 0) + 1, m), {});
     $('#qStatusLine').textContent = shown.length ? Object.entries(counts).map(([k, v]) => `${v} ${STATUS_LABEL[k].toLowerCase()}`).join(', ') : '';
+    document.dispatchEvent(new CustomEvent('t1:changed'));
   } catch (err) { $('#qStatusLine').textContent = err.message; }
 }
 $('#qBrand').addEventListener('change', loadQueue);
