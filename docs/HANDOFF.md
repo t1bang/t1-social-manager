@@ -28,3 +28,8 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - docs/MUSIC_CAMPAIGNS.md: proposed logical data model, UX and acceptance checks; no database migration or implementation.
 - Verification: compared module script before/after; no browser or npm tests run in this environment. Review PR before merge; manual deployment after merge when coordinated.
 - No changes to api/, lib/, vercel.json, DNS or production. Claude owns auth/database/queue/Meta. Do not enable DNS until auth is verified.
+## 2026-12-12 — Claude — Logos and mockups
+- Branch: `claude/resources-logos-mockups` (PR). Added owner-supplied official logos to `resources/logos/` and concept mockups to `resources/mockups/`, with an inventory table in `resources/README.md`.
+- Held back the "revised concept" mockup: it contains child/family imagery, which stays out of this public repo per AGENTS.md.
+- Still needed from the owner: official IMA gold logo, Iowa Summer Jam, DJ Tone Da Boss and Big Bang Foundation logos.
+- For ChatGPT: the header can now use `resources/logos/t1-entertainment.png`. Mockups are reference only; their numbers are fictional.
