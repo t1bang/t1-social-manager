@@ -1,35 +1,65 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08080a">
 <title>T1 Social Manager</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--red:#e51d2e;--panel:#171717;--line:#383838;--gold:#e4bb62}
-body{margin:0;background:#090909;color:#fafafa;font:16px system-ui,sans-serif}
-main{max-width:1280px;margin:auto;padding:28px 20px}
-header{border-bottom:3px solid var(--red);margin-bottom:24px;padding:20px 0;background:linear-gradient(90deg,#240b0e,transparent)}
-h1,h2,.eyebrow{font-family:"Arial Narrow","Roboto Condensed",Impact,system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.025em}
-h1{font-size:clamp(2rem,6vw,3.6rem);margin:0 0 8px;line-height:1.05}
-h2{font-size:1.45rem;margin-top:0}.eyebrow{color:#ff6570;font-size:.8rem;letter-spacing:.15em}.subtitle{color:#ccc;margin:0}.ima-label{color:var(--gold)}
-form,section{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:12px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
-label{display:block;margin-bottom:12px;font-weight:600}
-input,select,textarea,button{font:inherit;color:inherit;background:#242424;border:1px solid #666;border-radius:7px;padding:10px}
-label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}
-input[type=checkbox]{accent-color:var(--red)}button{cursor:pointer;background:#b81726;margin:0 8px 8px 0;font-weight:700;min-height:44px}button:hover:not(:disabled){background:#d51c2c}button:disabled{opacity:.5;cursor:not-allowed}a{color:#ff929a} :focus-visible{outline:3px solid #ff7884;outline-offset:3px}
-textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #444;white-space:pre-wrap;overflow-wrap:anywhere}th{color:#ddd;background:#222}section{overflow:auto}p{line-height:1.5}td textarea{min-height:220px;min-width:260px;font-size:14px}td input{width:100%;min-width:200px}.muted{color:#bbb;font-size:14px}.bad{color:#ff8a8a}.ok{color:#8fe39a}#imaPreview{border-top:3px solid var(--gold)}#ima{border-color:var(--gold)}[hidden]{display:none!important}.account-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:-8px 0 20px}.account-bar button{margin:0;min-height:36px;padding:6px 12px}#who{color:#ccc}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:#333}.st-approved,.st-published{background:#1d5a2c}.st-failed,.st-needs_check{background:#7a1520}.st-processing,.st-publishing{background:#6b5314}.st-canceled{background:#444;color:#aaa}.checklist{padding-left:20px;line-height:1.8}.row-actions button{min-height:36px;padding:6px 10px;font-size:14px}.row-edit textarea{min-height:120px}@media(max-width:700px){#queue table,#queue tbody,#queue tr,#queue td,#accounts table,#accounts tbody,#accounts tr,#accounts td{display:block;width:100%}#queue thead,#accounts thead{display:none}#queue tr,#accounts tr{border-bottom:1px solid #444;padding:12px 0}#queue td,#accounts td{border:0;padding:4px 0}.row-actions button{width:auto;margin:0 6px 6px 0}}
-@media(max-width:600px){main{padding:16px 12px}form,section{padding:14px}button{width:100%;margin-right:0}.grid{grid-template-columns:1fr}header{padding:14px 0}}
-</style>
+<link rel="icon" href="assets/brand/t1-entertainment.png">
+<link rel="stylesheet" href="assets/app.css">
+
+<div class="auth-wrap" id="authWrap">
+<section id="auth" hidden><img class="logo" src="assets/brand/t1-entertainment.png" alt="T1 Entertainment"><h2 id="authTitle">Sign in</h2><p id="authNote" class="muted"></p>
+<form id="authForm"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button id="authButton" style="width:100%">Sign in</button><p id="authStatus" role="status"></p></form></section>
+</div>
+
+<div id="app" class="shell" hidden>
+<aside class="side">
+<a class="brandmark" href="#dashboard"><img src="assets/brand/t1-entertainment.png" alt="T1 Entertainment"><span>Social<br>Manager</span></a>
+<nav class="nav"><a href="#dashboard" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a><a href="#calendar" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></a><a href="#create" data-view="create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Create</span></a><a href="#queue" data-view="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Queue</span></a><a href="#accounts" data-view="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Accounts</span></a><div class="side-label">Coming next</div><span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Songs</span><em>Soon</em></span><span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg><span>Clips &amp; videos</span><em>Soon</em></span><span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-6 5-6 9-1-1-2-2-2-4-2 2-1 6-1 7 0 4 3 7 7 7z"/></svg><span>Trends</span><em>Soon</em></span><span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span><em>Soon</em></span><span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg><span>Assistant</span><em>Soon</em></span></nav>
+<div class="spacer"></div>
+<button type="button" id="signout">Sign out</button>
+</aside>
+
+<div class="content">
+<header class="top">
+<div class="brands" id="brandBar" role="toolbar" aria-label="Filter by brand"><button type="button" class="brand-tile" data-brand="" aria-pressed="true" title="All brands"><span class="wordmark">ALL</span></button><button type="button" class="brand-tile" data-brand="iowa-music-awards" aria-pressed="false" title="Iowa Music Awards"><span class="wordmark" style="color:var(--gold)">IOWA MUSIC<br>AWARDS</span><i class="dot" style="background:var(--b-ima)"></i></button><button type="button" class="brand-tile" data-brand="t1-entertainment" aria-pressed="false" title="T1 Entertainment"><img src="assets/brand/t1-entertainment.png" alt="T1 Entertainment"><i class="dot" style="background:var(--b-t1)"></i></button><button type="button" class="brand-tile" data-brand="tone-da-boss" aria-pressed="false" title="Tone Da Boss (artist)"><img src="assets/brand/tone-da-boss.png" alt="Tone Da Boss (artist)"><i class="dot" style="background:var(--b-tdb)"></i></button><button type="button" class="brand-tile" data-brand="dj-tone-da-boss" aria-pressed="false" title="DJ Tone Da Boss"><span class="wordmark">DJ TONE<br>DA BOSS</span><i class="dot" style="background:var(--b-dj)"></i></button><button type="button" class="brand-tile" data-brand="iowa-summer-jam" aria-pressed="false" title="Iowa Summer Jam"><span class="wordmark">IOWA<br>SUMMER JAM</span><i class="dot" style="background:var(--b-isj)"></i></button><button type="button" class="brand-tile" data-brand="big-bang" aria-pressed="false" title="Big Bang"><span class="wordmark">BIG BANG</span><i class="dot" style="background:var(--b-bb)"></i></button></div>
+<div class="userchip" id="accountBar"><div class="avatar" aria-hidden="true">TDB</div><div class="name"><b>Tone Da Boss</b><small id="who"></small></div><button type="button" class="ghost mobile-signout" id="signout2">Sign out</button></div>
+</header>
+
 <main>
-<header><p class="eyebrow">T1 Entertainment / Content command center</p><h1>T1 Social Manager</h1><p class="subtitle">Plan. Create. Schedule. Grow. <span class="ima-label">Iowa Music Awards priority campaign.</span></p></header>
-<nav id="accountBar" class="account-bar" hidden><span id="who"></span><a href="#planner">Planner</a><a href="#queue">Queue</a><a href="#accounts">Accounts</a><button type="button" id="signout">Sign out</button></nav>
-<section id="auth" hidden><h2 id="authTitle">Sign in</h2><p id="authNote" class="muted"></p>
-<form id="authForm"><div class="grid"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label></div>
-<button id="authButton">Sign in</button><p id="authStatus" role="status"></p></form></section>
-<div id="app" hidden>
+<section class="view" data-view="dashboard" id="view-dashboard">
+<div class="welcome"><div><h1>Welcome back, <span>Tone Da Boss</span></h1><p id="dashSub">Plan, approve and publish across all your brands.</p></div>
+<div class="actions"><a class="btn" href="#create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg> Create post</a></div></div>
+<div class="stats" id="stats"></div>
+<div class="dash">
+<div class="col-a">
+<div class="panel"><div class="panel-head"><h2>Content calendar</h2><a class="more" href="#calendar">Full calendar →</a></div><div id="miniCal"></div><div class="legend" id="legend"></div></div>
+<div class="panel"><div class="panel-head"><h2>This week's plan</h2></div><ul class="week" id="weekPlan"></ul></div>
+</div>
+<div class="col-b">
+<div class="countdown" id="countdown"></div>
+<div class="panel red"><div class="panel-head"><h2>Scheduled posts (next 5)</h2><a class="more" href="#queue">View all →</a></div><ul class="postlist" id="nextPosts"></ul></div>
+<div class="panel"><div class="panel-head"><h2>Needs your attention</h2></div><ul class="postlist" id="attention"></ul></div>
+</div>
+<div class="col-c">
+<div class="panel"><div class="panel-head"><h2>Publishing setup</h2><a class="more" href="#accounts">Accounts →</a></div><ul class="checklist setup" id="setupMini"></ul></div>
+<div class="panel soon-card"><div class="panel-head"><h2>Engagement</h2></div><p class="empty">Real likes, comments, reach and followers will show here once a Facebook Page or Instagram account is connected and posting. No sample numbers.</p></div>
+</div>
+</div>
+</section>
+
+<section class="view" data-view="calendar" id="view-calendar">
+<div class="panel"><div class="cal-head"><h2 id="calTitle">Calendar</h2><button type="button" class="ghost" id="calPrev" aria-label="Previous month">‹</button><button type="button" class="ghost" id="calToday">Today</button><button type="button" class="ghost" id="calNext" aria-label="Next month">›</button></div>
+<div class="bigcal" id="bigCal"></div><div class="legend" id="legend2"></div></div>
+<div class="panel"><div class="panel-head"><h2 id="dayTitle">Day</h2></div><ul class="postlist" id="dayPosts"></ul></div>
+</section>
+
+<section class="view" data-view="create" id="view-create">
+<div class="welcome"><div><h1>Create posts</h1><p>Build a schedule or the IMA category posts, then save them to the queue for approval.</p></div></div>
+<div class="panel">
 <form id="planner">
-<h2>Bulk campaign planner</h2>
 <p>Build a schedule, test it, and export it. Nothing posts to Facebook or Instagram until live posting is switched on.</p>
 <div class="grid">
 <label>Brand<select name="brand"><option>Iowa Music Awards</option><option>Tone Da Boss</option><option>T1 Entertainment</option><option>Iowa Summer Jam</option><option>Big Bang</option></select></label>
@@ -49,18 +79,26 @@ R&amp;B</textarea></label>
 <button>Preview schedule</button><button type="button" id="ima">Build IMA category posts</button><button type="button" id="save" disabled>Export draft (JSON)</button><button type="button" id="test" disabled>Test publish (nothing posts)</button><button type="button" id="queueSave">Save to queue as drafts</button>
 <p id="status" role="status"></p>
 </form>
-<section id="preview" hidden><h2>Draft schedule</h2><table><thead><tr><th>Central date and time</th><th>Category</th><th>Caption</th><th>Media URL</th><th>Platforms</th></tr></thead><tbody></tbody></table></section>
-<section id="imaPreview" hidden><h2>IMA category posts</h2><p class="muted" id="imaNote"></p><table><thead><tr><th>Central date and time</th><th>Category and song</th><th>Caption (edit freely)</th><th>Video or picture link</th><th>Test result</th></tr></thead><tbody></tbody></table></section>
-<section id="queue"><h2>Post queue</h2><p class="muted">Saved posts wait here as drafts. Nothing publishes until you approve it, live posting is on, and the brand's account is connected.</p>
+</div>
+<section id="preview" class="panel" hidden><h2>Draft schedule</h2><table><thead><tr><th>Central date and time</th><th>Category</th><th>Caption</th><th>Media URL</th><th>Platforms</th></tr></thead><tbody></tbody></table></section>
+<section id="imaPreview" class="panel" hidden><h2>IMA category posts</h2><p class="muted" id="imaNote"></p><table><thead><tr><th>Central date and time</th><th>Category and song</th><th>Caption (edit freely)</th><th>Video or picture link</th><th>Test result</th></tr></thead><tbody></tbody></table></section>
+</section>
+
+<section class="view" data-view="queue" id="view-queue">
+<section id="queue" class="panel"><h2>Post queue</h2><p class="muted">Saved posts wait here as drafts. Nothing publishes until you approve it, live posting is on, and the brand's account is connected.</p>
 <div class="grid"><label>Brand<select id="qBrand"><option value="">All brands</option></select></label><label>Status<select id="qStatus"><option value="draft,approved,processing,failed,needs_check">Open</option><option value="draft">Drafts</option><option value="approved">Approved</option><option value="failed,needs_check">Needs attention</option><option value="published">Published</option><option value="canceled">Canceled</option><option value="">Everything</option></select></label></div>
 <button type="button" id="qRefresh">Refresh</button><button type="button" id="qApproveAll">Approve all ready drafts shown</button><p id="qStatusLine" role="status"></p>
 <table><thead><tr><th>Central time</th><th>Post</th><th>Caption and media</th><th>Status</th><th>Actions</th></tr></thead><tbody id="qBody"></tbody></table></section>
-<section id="accounts"><h2>Accounts and publishing</h2><ul id="setupList" class="checklist"></ul>
+</section>
+
+<section class="view" data-view="accounts" id="view-accounts">
+<section id="accounts" class="panel"><h2>Accounts and publishing</h2><ul id="setupList" class="checklist"></ul>
 <p><a id="connectMeta" href="./api/meta/login">Connect Meta (Facebook Pages and Instagram)</a></p>
 <table><thead><tr><th>Platform</th><th>Account</th><th>Posts for brand</th></tr></thead><tbody id="accBody"></tbody></table>
-<button type="button" id="runNow">Run publisher now</button><p id="accStatus" role="status"></p></section>
-</div>
+<button type="button" id="runNow">Run publisher now</button><p id="accStatus" role="status"></p></section></section>
 </main>
+</div>
+</div>
 <script type="module">
 import {buildCampaign} from './lib/ima.mjs';
 import {schedulePosts} from './lib/schedule.mjs';
@@ -142,4 +180,5 @@ test.addEventListener('click', async () => {
 });
 </script>
 <script type="module" src="./ui/app.mjs"></script>
+<script type="module" src="./ui/dashboard.mjs"></script>
 </html>

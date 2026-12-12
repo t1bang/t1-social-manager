@@ -51,3 +51,12 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - With owner approval, created Neon Postgres `t1-social-manager-db` (Free plan, Washington D.C./iad1, no Neon Auth) and connected it to the project for Production and Preview with prefix `NEON` (so `NEON_DATABASE_URL`, no per-deployment branches). Set `TOKEN_KEY` and `CRON_SECRET` (sensitive) in Vercel.
 - Branch `claude/neon-env-name`: `lib/db.mjs` reads `NEON_DATABASE_URL` too. npm test passes.
 - Deployed to production 2026-12-12: dpl_JgKihAzJHt1qK56BWKKBHqqSzb2R from main (1dea65c), READY. Verified live: `/api/auth/session` database true, setup needed (tables created); `/api/posts` 401 without sign-in. Next: owner creates the account at t1-social-manager.vercel.app, then Meta app setup.
+
+## 2026-12-12 — Claude — Dashboard look (owner request)
+- Owner disliked the plain look and chose the "desktop dashboard" mockup (`resources/mockups/desktop-dashboard.png`) and asked Claude to build it. Branch `claude/dashboard-look`.
+- `index.html` is now an app shell: sidebar (Dashboard, Calendar, Create, Queue, Accounts; Songs/Clips/Trends/Analytics/Assistant marked "Soon"), brand bar with official logos (T1, Tone Da Boss) and wordmarks for brands without supplied logos, user chip. Mobile: bottom tab bar.
+- New `assets/app.css` (replaces the inline styles from PR #3), self-hosted Anton + Inter (OFL) in `assets/fonts/`, trimmed logos in `assets/brand/`.
+- New `ui/dashboard.mjs`: view routing, brand filter, stat cards, IMA countdown (Mar 7 2027; voting closes Dec 31; nominees Jan 7 — from PROJECT_SPEC), month mini-calendar with brand dots, weekly programming, next 5 posts, needs-attention list, setup checklist, full calendar view. All numbers come from the queue; engagement shows an empty state until Meta is connected — no sample metrics.
+- Planner script and all element IDs used by `ui/app.mjs` unchanged.
+- Tests: npm test passes; browser check on local dev server (sign-in, build/save 68 IMA drafts, approve, dashboard, brand filter, calendar, create, queue) at 1440px and 390px, no console errors.
+- ChatGPT: Music tab should plug into this shell as a new `.view` with a sidebar link (replace the "Songs · Soon" item).
