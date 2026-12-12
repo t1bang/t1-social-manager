@@ -1,0 +1,3 @@
+# Resource library
+This repository is PUBLIC. Only upload assets explicitly approved for public distribution. Do not upload unreleased songs, private footage of children, credentials, or confidential files. Store large or private media in access-controlled object storage or Drive; use authenticated references in the app database, not public links here. Git LFS can help with large approved assets but does not make them private.
+Suggested folders: logos/, mockups/, images/, videos/, songs/, lyrics/, templates/. Keep an inventory with brand, title, rights, storage location and allowed platforms. Use original official logo files, not AI approximations. Design mockups contain fictional metrics and are not live screenshots.
