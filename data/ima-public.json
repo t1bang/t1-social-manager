@@ -1,0 +1,1274 @@
+{
+ "season": 2026,
+ "voteUrl": "https://www.iowamusicawards.com/vote",
+ "categories": [
+  {
+   "title": "Pop Artist of the Year",
+   "group": "Genres",
+   "key": "pop artist"
+  },
+  {
+   "title": "Group/Duo of the Year",
+   "group": "Genres",
+   "key": "group"
+  },
+  {
+   "title": "Female Singer of the Year",
+   "group": "Genres",
+   "key": "female vocalist"
+  },
+  {
+   "title": "R&B Singer of the Year",
+   "group": "Genres",
+   "key": "rnb artist"
+  },
+  {
+   "title": "Country Artist of the Year",
+   "group": "Genres",
+   "key": "country artist"
+  },
+  {
+   "title": "Rock Band of the Year",
+   "group": "Genres",
+   "key": "rock band"
+  },
+  {
+   "title": "Alternative Artist of the Year",
+   "group": "Genres",
+   "key": "alternative artist"
+  },
+  {
+   "title": "Female Rapper of the Year",
+   "group": "Genres",
+   "key": "female rapper"
+  },
+  {
+   "title": "Lyricist of the Year",
+   "group": "Genres",
+   "key": "lyricist"
+  },
+  {
+   "title": "Hip Hop Artist of the Year",
+   "group": "Genres",
+   "key": "hip-hop artist"
+  },
+  {
+   "title": "Funk Band of the Year",
+   "group": "Genres",
+   "key": "funk band"
+  },
+  {
+   "title": "Latin Artist of the Year",
+   "group": "Genres",
+   "key": "latin artist"
+  },
+  {
+   "title": "Acoustic Artist of the Year",
+   "group": "Genres",
+   "key": "acoustic artist"
+  },
+  {
+   "title": "Cover Band of the Year",
+   "group": "Genres",
+   "key": "cover band"
+  },
+  {
+   "title": "Single of the Year",
+   "group": "Industry",
+   "key": "single"
+  },
+  {
+   "title": "Album of the Year",
+   "group": "Industry",
+   "key": "album"
+  },
+  {
+   "title": "Producer of the Year",
+   "group": "Industry",
+   "key": "producer"
+  },
+  {
+   "title": "Engineer of the Year",
+   "group": "Industry",
+   "key": "engineer"
+  },
+  {
+   "title": "DJ of the Year",
+   "group": "Industry",
+   "key": "dj"
+  },
+  {
+   "title": "Music Video of the Year",
+   "group": "Industry",
+   "key": "video"
+  },
+  {
+   "title": "Photographer of the Year",
+   "group": "Industry",
+   "key": "photographer"
+  },
+  {
+   "title": "Videographer of the Year",
+   "group": "Industry",
+   "key": "videographer"
+  },
+  {
+   "title": "Collaboration of the Year",
+   "group": "Industry",
+   "key": "collaboration"
+  },
+  {
+   "title": "Promoter of the Year",
+   "group": "Industry",
+   "key": "promoter"
+  },
+  {
+   "title": "Podcast of the Year",
+   "group": "Industry",
+   "key": "podcast"
+  },
+  {
+   "title": "Legacy Award",
+   "group": "Achievements",
+   "key": "legacy award"
+  },
+  {
+   "title": "Lifetime Achievement Award",
+   "group": "Achievements",
+   "key": "lifetime achievement"
+  },
+  {
+   "title": "T1 Performer of the Year",
+   "group": "Achievements",
+   "key": "performer"
+  },
+  {
+   "title": "World Impact Award",
+   "group": "Achievements",
+   "key": "world impact"
+  },
+  {
+   "title": "Iowa Summer Jam Performance of the Year",
+   "group": "Achievements",
+   "key": "iowa summer jam"
+  },
+  {
+   "title": "Event of the Year",
+   "group": "Achievements",
+   "key": "event"
+  },
+  {
+   "title": "Inspirational Song of the Year",
+   "group": "Industry",
+   "key": "inspirational song"
+  },
+  {
+   "title": "Christian Artist of the Year",
+   "group": "Genres",
+   "key": "christian artist"
+  },
+  {
+   "title": "Big Bang Foundation Award",
+   "group": "Achievements",
+   "key": "big bang foundation award"
+  }
+ ],
+ "pastWinners": [
+  {
+   "year": 2025,
+   "category": "Hip-Hop Artist",
+   "key": "hip-hop artist",
+   "name": "EJ Swavv",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3hi8ye8HnAzsAzShlhuWfk"
+  },
+  {
+   "year": 2025,
+   "category": "RnB Artist",
+   "key": "rnb artist",
+   "name": "Entre Luché",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3vo8ivWo5W76NnltasKcOv"
+  },
+  {
+   "year": 2025,
+   "category": "Rock Band",
+   "key": "rock band",
+   "name": "Grave Corps",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/1LfYKauLrqT56YiagZqVtd"
+  },
+  {
+   "year": 2025,
+   "category": "Country Artist",
+   "key": "country artist",
+   "name": "Katie and the Honky Tonks",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/5WiWFtIIkbWcbFnEduRyY1"
+  },
+  {
+   "year": 2025,
+   "category": "Pop Artist",
+   "key": "pop artist",
+   "name": "Tevin Jones",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6vMSXTTtwhnbwgxLeXkbfj"
+  },
+  {
+   "year": 2025,
+   "category": "Original Band",
+   "key": "original band",
+   "name": "Loess Hills",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/4uFbIiK5gekiyfcrwjDrLX"
+  },
+  {
+   "year": 2025,
+   "category": "Cover Band",
+   "key": "cover band",
+   "name": "VIBE",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Breakout Artist",
+   "key": "breakout artist",
+   "name": "Chi Chi",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Female Vocalist",
+   "key": "female vocalist",
+   "name": "Jaianna",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Female Rapper",
+   "key": "female rapper",
+   "name": "SOE Heartlesz",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Alternative Artist",
+   "key": "alternative artist",
+   "name": "August Gonzales",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6Mp8Wcj4ibAQswJdv7NeXi"
+  },
+  {
+   "year": 2025,
+   "category": "Latin Artist",
+   "key": "latin artist",
+   "name": "VSA CHXCKY 333",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6fEMuu3ltSJwCWOJ8escNt"
+  },
+  {
+   "year": 2025,
+   "category": "Lyricist",
+   "key": "lyricist",
+   "name": "Killa Quey",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Adult Contemporary Hip Hop",
+   "key": "adult contemporary hip hop",
+   "name": "Rahlan Kay",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Christian Artists",
+   "key": "christian artist",
+   "name": "Airyn Duffy",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Lifetime Achievement",
+   "key": "lifetime achievement",
+   "name": "Carlos Capdevila",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Legacy Award",
+   "key": "legacy award",
+   "name": "DJ Antbomb",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "World Impact",
+   "key": "world impact",
+   "name": "James Rhodes",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Album (Contemporary)",
+   "key": "album",
+   "name": "Draft Pick",
+   "work": "The Prestige",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Album (Traditional)",
+   "key": "album",
+   "name": "Yote",
+   "work": "A Garden to Keep",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Collaboration",
+   "key": "collaboration",
+   "name": "EJ Swavv x Alicia Monéé",
+   "work": "Trying Not To",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Video",
+   "key": "video",
+   "name": "Grave Corps",
+   "work": "Hellfire Boulevard",
+   "spotify": "https://open.spotify.com/artist/1LfYKauLrqT56YiagZqVtd"
+  },
+  {
+   "year": 2025,
+   "category": "Single",
+   "key": "single",
+   "name": "Klazik",
+   "work": "Ovation",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Inspirational Song",
+   "key": "inspirational song",
+   "name": "Jaianna",
+   "work": "Grateful",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Iowa Summer Jam",
+   "key": "iowa summer jam",
+   "name": "Zeus Rebel Waters",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/0WsYt4WLwxTEXBMO2iRh9H"
+  },
+  {
+   "year": 2025,
+   "category": "Videographer",
+   "key": "videographer",
+   "name": "Twenty Twenty Vizions",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Photographer",
+   "key": "photographer",
+   "name": "JMR Images",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Producer",
+   "key": "producer",
+   "name": "The LayZ Otter",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Engineer",
+   "key": "engineer",
+   "name": "J. Limm",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Promoter",
+   "key": "promoter",
+   "name": "Dj Smiles",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Content Creator",
+   "key": "content creator",
+   "name": "319 Kwon",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "DJ",
+   "key": "dj",
+   "name": "Bo Diddley",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Local Support DJ",
+   "key": "local support dj",
+   "name": "Lady J",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2025,
+   "category": "Karaoke Dj",
+   "key": "karaoke dj",
+   "name": "Beez Knees Entertainment",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Hip-Hop Artist",
+   "key": "hip-hop artist",
+   "name": "ColdSaint",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/41eIETzaU7iz4zr9YcYNaB"
+  },
+  {
+   "year": 2024,
+   "category": "RnB Artist",
+   "key": "rnb artist",
+   "name": "Entre Luché",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3vo8ivWo5W76NnltasKcOv"
+  },
+  {
+   "year": 2024,
+   "category": "Rock Band",
+   "key": "rock band",
+   "name": "Grave Corps",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/1LfYKauLrqT56YiagZqVtd"
+  },
+  {
+   "year": 2024,
+   "category": "Country Artist",
+   "key": "country artist",
+   "name": "Jordan Beem",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6RKdPgHAV6ZwJYSaDDN0tG"
+  },
+  {
+   "year": 2024,
+   "category": "Pop Artist",
+   "key": "pop artist",
+   "name": "Alisabeth Von Presley",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3C7aVZm6GSdxMA0E2xrZEy"
+  },
+  {
+   "year": 2024,
+   "category": "Cover Band",
+   "key": "cover band",
+   "name": "Mike Moody and The Outlaws",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Group",
+   "key": "group",
+   "name": "Madi Bloc Musiq",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Female Vocalist",
+   "key": "female vocalist",
+   "name": "Sharane Calister",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/5tvxGX1cOzqbBvTPLW9Q7J"
+  },
+  {
+   "year": 2024,
+   "category": "Female Rapper",
+   "key": "female rapper",
+   "name": "August Gonzales",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6Mp8Wcj4ibAQswJdv7NeXi"
+  },
+  {
+   "year": 2024,
+   "category": "Alternative Artist",
+   "key": "alternative artist",
+   "name": "Daniel Xavier",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Latin Artist",
+   "key": "latin artist",
+   "name": "Lani",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Christian Artist",
+   "key": "christian artist",
+   "name": "Ej Swavv",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3hi8ye8HnAzsAzShlhuWfk"
+  },
+  {
+   "year": 2024,
+   "category": "Album",
+   "key": "album",
+   "name": "Ike Midas",
+   "work": "Touch",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Collaboration",
+   "key": "collaboration",
+   "name": "Silence featuring DJ Luke Nasty",
+   "work": "Take Another Shot",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Video",
+   "key": "video",
+   "name": "The Dan Meideros Project",
+   "work": "Dreams",
+   "spotify": "https://open.spotify.com/artist/3IywhI2BMatCK6o7HRFp8b"
+  },
+  {
+   "year": 2024,
+   "category": "R&B Single of the Year",
+   "key": "r&b single",
+   "name": "Tevin Jones",
+   "work": "Demon Time",
+   "spotify": "https://open.spotify.com/artist/6vMSXTTtwhnbwgxLeXkbfj"
+  },
+  {
+   "year": 2024,
+   "category": "Hip-Hop Single",
+   "key": "hip-hop single",
+   "name": "Ej Swavv",
+   "work": "Hit Stick",
+   "spotify": "https://open.spotify.com/artist/3hi8ye8HnAzsAzShlhuWfk"
+  },
+  {
+   "year": 2024,
+   "category": "Inspirational Song",
+   "key": "inspirational song",
+   "name": "The Dani Medeiros Project",
+   "work": "Dreams",
+   "spotify": "https://open.spotify.com/artist/3IywhI2BMatCK6o7HRFp8b"
+  },
+  {
+   "year": 2024,
+   "category": "Parody Song",
+   "key": "parody song",
+   "name": "Rob Clark",
+   "work": "8-Ball Wizard: The Caitlyn Clark Song",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Performer",
+   "key": "performer",
+   "name": "Essence W. and SizB",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Best Country Event",
+   "key": "country event",
+   "name": "Manson's Crash My Crater",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Best Hip-Hop Event",
+   "key": "hip-hop event",
+   "name": "A Critical Experience 333",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Poet",
+   "key": "poet",
+   "name": "Akwi Dawson",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Lyricist",
+   "key": "lyricist",
+   "name": "Killa Quey",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "LGBTQIA Artist",
+   "key": "lgbtqia artist",
+   "name": "Teri Underhill",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/2RycOwTIh6j7B3964QO8bn"
+  },
+  {
+   "year": 2024,
+   "category": "Lifetime Achievement",
+   "key": "lifetime achievement",
+   "name": "Kevin Burt",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/7Czoy12mVQ3LMbOyihbPo6"
+  },
+  {
+   "year": 2024,
+   "category": "Big Bang Foundation Award",
+   "key": "big bang foundation award",
+   "name": "Lucas Burrington",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Videographer",
+   "key": "videographer",
+   "name": "Lyrikal TMG",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Photographer",
+   "key": "photographer",
+   "name": "Royale Studios",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Producer",
+   "key": "producer",
+   "name": "The LayZ Otter",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Engineer",
+   "key": "engineer",
+   "name": "Lyrikal TMG",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Promoter",
+   "key": "promoter",
+   "name": "Tevin Jones",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6vMSXTTtwhnbwgxLeXkbfj"
+  },
+  {
+   "year": 2024,
+   "category": "Host",
+   "key": "host",
+   "name": "PinkyTheBrain",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "DJ",
+   "key": "dj",
+   "name": "Dj VerbaTIM",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2024,
+   "category": "Local Support DJ",
+   "key": "local support dj",
+   "name": "DJ Bryan Lee",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Pop Artist of the Year",
+   "key": "pop artist",
+   "name": "Riley Mobz",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Group/Duo of the Year",
+   "key": "group",
+   "name": "Sons of Mack",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Podcast of the Year",
+   "key": "podcast",
+   "name": "The Morning Scramble Podcast",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Cover Band of the Year",
+   "key": "cover band",
+   "name": "Pork Tornadoes",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/1jmCGLdJywmItuYL4AE5jf"
+  },
+  {
+   "year": 2023,
+   "category": "Female Singer of the Year",
+   "key": "female vocalist",
+   "name": "Traci Von Krypt",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "R&B Singer of the Year",
+   "key": "rnb artist",
+   "name": "Entré Luché",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3vo8ivWo5W76NnltasKcOv"
+  },
+  {
+   "year": 2023,
+   "category": "Country Artist of the Year",
+   "key": "country artist",
+   "name": "Monica Austin",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Rock Band of the Year",
+   "key": "rock band",
+   "name": "Widow 7",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/24hO8r5d8uJVVf7Po85xfX"
+  },
+  {
+   "year": 2023,
+   "category": "Single of the Year",
+   "key": "single",
+   "name": "Entré Luché",
+   "work": "Work",
+   "spotify": "https://open.spotify.com/artist/3vo8ivWo5W76NnltasKcOv"
+  },
+  {
+   "year": 2023,
+   "category": "Alternative Artist of the Year",
+   "key": "alternative artist",
+   "name": "Buukilo",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/4u19hfTu65DURA1EU0MKZx"
+  },
+  {
+   "year": 2023,
+   "category": "Producer of the Year",
+   "key": "producer",
+   "name": "EJ Swavv",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/3hi8ye8HnAzsAzShlhuWfk"
+  },
+  {
+   "year": 2023,
+   "category": "Album of the Year",
+   "key": "album",
+   "name": "DStreetMC",
+   "work": "PHX to CID",
+   "spotify": "https://open.spotify.com/artist/6dXnvOr8KqdsHVoA4ZltCx"
+  },
+  {
+   "year": 2023,
+   "category": "Big Bang Foundation Presents: Legacy Award",
+   "key": "legacy award",
+   "name": "Anthony \"Tony T.\" Teague",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Riverside Casino Presents: Lifetime Achievement Award",
+   "key": "lifetime achievement",
+   "name": "Ernie Peniston",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Collaboration of the Year",
+   "key": "collaboration",
+   "name": "Tevin Jones and Alisabeth Von Presley prod. by ChuckYouSuck",
+   "work": "Spare Time",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Music Video of the Year",
+   "key": "video",
+   "name": "Dria Danielle",
+   "work": "Baddie Alert",
+   "spotify": "https://open.spotify.com/artist/0QE4LcPv26g2h8d3Ay4mfK"
+  },
+  {
+   "year": 2023,
+   "category": "Female Rapper of the Year",
+   "key": "female rapper",
+   "name": "Dria Danielle",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/0QE4LcPv26g2h8d3Ay4mfK"
+  },
+  {
+   "year": 2023,
+   "category": "Hip Hop Artist of the Year",
+   "key": "hip-hop artist",
+   "name": "TheZeffSterr",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Lyricist of the Year",
+   "key": "lyricist",
+   "name": "Klazik",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Funk Band of the Year",
+   "key": "funk band",
+   "name": "The Final Mix Band",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Engineer of the Year",
+   "key": "engineer",
+   "name": "Travis Huisman",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Event of the Year",
+   "key": "event",
+   "name": "Brucemore: Music in the Courtyard: Hope and Other Foolish Things",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Photographer of the Year",
+   "key": "photographer",
+   "name": "Twisted Cedar Studios",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Videographer of the Year",
+   "key": "videographer",
+   "name": "Thrash Panda Media",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Inspirational Song of the Year",
+   "key": "inspirational song",
+   "name": "Cella Black",
+   "work": "Peace",
+   "spotify": "https://open.spotify.com/artist/2yURORG4c8IlZsaEDyKXbV"
+  },
+  {
+   "year": 2023,
+   "category": "Promoter of the Year",
+   "key": "promoter",
+   "name": "Jenna Smith",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Acoustic Artist of the Year",
+   "key": "acoustic artist",
+   "name": "Luke Stutzman",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Latin Artist of the Year",
+   "key": "latin artist",
+   "name": "Dray Sollis",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Dj of the Year",
+   "key": "dj",
+   "name": "Dj TMaxDaKid",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "World Impact Award",
+   "key": "world impact",
+   "name": "Tyron Lee Ingram",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2023,
+   "category": "Iowa Summer Jam Performance of the Year",
+   "key": "iowa summer jam",
+   "name": "ChiSongWriter",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/65dG58Wu8SXRiZUzH36mIq"
+  },
+  {
+   "year": 2023,
+   "category": "T1 Performer of the Year",
+   "key": "performer",
+   "name": "Big Teo the Trap Man",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/69s7rGaJqVgEH2jyiRoLyL"
+  },
+  {
+   "year": 2023,
+   "category": "Mr. Top Tier of the Year",
+   "key": "mr. top tier",
+   "name": "Antonio \"Tone Da Boss\" Chalmers",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/0INF89wwzGt2GtRrUKrhii"
+  },
+  {
+   "year": 2022,
+   "category": "Lifetime Achievement Award",
+   "key": "lifetime achievement",
+   "name": "Troy \"DJ Commando\" Williams",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Big Bang Foundation Award",
+   "key": "big bang foundation award",
+   "name": "Willie Ray",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Legacy Award",
+   "key": "legacy award",
+   "name": "Bangladesh",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Album of The Year",
+   "key": "album",
+   "name": "TheZeffsterr",
+   "work": "222 Read In-Between the Lines",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Single of the Year",
+   "key": "single",
+   "name": "Riley Mobz",
+   "work": "It's You",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Hip Hop Artist of the Year",
+   "key": "hip-hop artist",
+   "name": "Derek \"Silence\" Hennessy",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "RnB Artist of the Year",
+   "key": "rnb artist",
+   "name": "Tevin Jones",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/6vMSXTTtwhnbwgxLeXkbfj"
+  },
+  {
+   "year": 2022,
+   "category": "Best Female Singer",
+   "key": "female vocalist",
+   "name": "Alicia Monée",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Female Rapper",
+   "key": "female rapper",
+   "name": "PettyAssPunkin",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Engineer",
+   "key": "engineer",
+   "name": "Jon \"J. Limm\" Limmer",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Dj",
+   "key": "dj",
+   "name": "DJ Smiles",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Pop Artist",
+   "key": "pop artist",
+   "name": "Riley Mobz",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Alternative Artist",
+   "key": "alternative artist",
+   "name": "Richie Uchiha",
+   "work": "",
+   "spotify": "https://open.spotify.com/album/1xvVkCLQKIgiBvzHc7Cprr"
+  },
+  {
+   "year": 2022,
+   "category": "Best Rock Band",
+   "key": "rock band",
+   "name": "Evan Stock & Toxic Blonde",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Cover Band",
+   "key": "cover band",
+   "name": "The Pork Tonadoes",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/1jmCGLdJywmItuYL4AE5jf"
+  },
+  {
+   "year": 2022,
+   "category": "World Impact Award",
+   "key": "world impact",
+   "name": "Chester Wilkins",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Group",
+   "key": "group",
+   "name": "Yolla Music Group",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Lyricist",
+   "key": "lyricist",
+   "name": "Ike Midas",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Collaboration",
+   "key": "collaboration",
+   "name": "Mr. Anderson, Alizabeth Von Presley & Krayzie Bone",
+   "work": "Finally",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Producer",
+   "key": "producer",
+   "name": "LyriKal TMG",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Performer of the Year",
+   "key": "performer",
+   "name": "Klazik",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Inspirational Song of the Year",
+   "key": "inspirational song",
+   "name": "Been There Done That",
+   "work": "Heartsick",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Podcast",
+   "key": "podcast",
+   "name": "Confused Breakfast Podcast",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Videographer",
+   "key": "videographer",
+   "name": "LyriKal TMG",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Event",
+   "key": "event",
+   "name": "\"Iowa Hip Hop Showcase\" Lolo Savage",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "LGBTQIA Award",
+   "key": "lgbtqia award",
+   "name": "Isaac Jordan",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Promoter",
+   "key": "promoter",
+   "name": "Jenna Smith of Korrupted Promotions",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Photographer",
+   "key": "photographer",
+   "name": "\"Clark Photography\" Zach Clark",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Graphic Designer",
+   "key": "graphic designer",
+   "name": "\"Midwest Visions\" Hans Hansen",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Country Artist of the Year",
+   "key": "country artist",
+   "name": "Casey Muessigmann",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Video",
+   "key": "video",
+   "name": "\"Thank You\" Sten Joddi - LyriKal TMG",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Studio",
+   "key": "studio",
+   "name": "The Sound Box Recording Studio",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Christian Artist",
+   "key": "christian artist",
+   "name": "Taria Jaybre",
+   "work": "",
+   "spotify": "https://open.spotify.com/artist/34m9NQkN3ow6ua189AMkWE"
+  },
+  {
+   "year": 2022,
+   "category": "Best Reggae Artist",
+   "key": "reggae artist",
+   "name": "GhstSlctr",
+   "work": "",
+   "spotify": ""
+  },
+  {
+   "year": 2022,
+   "category": "Best Duo",
+   "key": "group",
+   "name": "Legacy",
+   "work": "",
+   "spotify": ""
+  }
+ ]
+}

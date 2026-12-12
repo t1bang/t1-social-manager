@@ -1,0 +1,4 @@
+data/ima-entrants.json
+node_modules/
+.vercel/
+.env*
