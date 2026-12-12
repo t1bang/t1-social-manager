@@ -28,6 +28,11 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - docs/MUSIC_CAMPAIGNS.md: proposed logical data model, UX and acceptance checks; no database migration or implementation.
 - Verification: compared module script before/after; no browser or npm tests run in this environment. Review PR before merge; manual deployment after merge when coordinated.
 - No changes to api/, lib/, vercel.json, DNS or production. Claude owns auth/database/queue/Meta. Do not enable DNS until auth is verified.
+## 2026-12-12 — Claude — Logos and mockups
+- Branch: `claude/resources-logos-mockups` (PR). Added owner-supplied official logos to `resources/logos/` and concept mockups to `resources/mockups/`, with an inventory table in `resources/README.md`.
+- Held back the "revised concept" mockup: it contains child/family imagery, which stays out of this public repo per AGENTS.md.
+- Still needed from the owner: official IMA gold logo, Iowa Summer Jam, DJ Tone Da Boss and Big Bang Foundation logos.
+- For ChatGPT: the header can now use `resources/logos/t1-entertainment.png`. Mockups are reference only; their numbers are fictional.
 
 ## 2026-12-12 — Claude — Sign-in, database, queue, publisher, Meta storage
 - Branch: `claude/auth-db-queue` (based on `chatgpt/branding-music-design`, so it includes PR #3). PR to `main`.
@@ -37,7 +42,7 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Removed `data/schedule.json` (replaced by the database queue).
 - Tests: `npm test` 22/22 (PGlite database, fake Meta API: auth, lockout, cross-site block, dedupe, approval rules, family/Instagram block, publish once under parallel runs, Reel processing, retry/backoff, needs_check, stale lock). Browser: full flow on local dev server (setup, save 68 drafts, approve, sign out/in), desktop and 390px.
 - Not deployed to production: it needs the database first, or the app would show "database not connected".
-- Owner actions needed: merge PR #3 and PR #4; add Neon Postgres in Vercel (Storage); Claude then sets TOKEN_KEY/CRON_SECRET, deploys, owner creates the account on t1-social-manager.vercel.app; Meta app creation.
+- Owner actions needed: (PRs #3, #4, #5 merged with owner approval); add Neon Postgres in Vercel (Storage); Claude then sets TOKEN_KEY/CRON_SECRET, deploys, owner creates the account on t1-social-manager.vercel.app; Meta app creation.
 - Next for ChatGPT: Music tab UI against the API contract in `docs/DATA_MODEL.md`; use `resources/logos/t1-entertainment.png` in the header (PR #4).
 - Next for Claude: music API, then Meta end-to-end test once the app exists.
 - Preview deployed (not production): t1-social-manager-git-claude-auth-db-queue-t1-bang.vercel.app (dpl_AG6GmxqbN62kh3QRNJQeg3oQTTBj), READY. Verified on Vercel: `/api/auth/session` reports database not connected; `/api/posts` returns 503 DB_MISSING; static UI served.
