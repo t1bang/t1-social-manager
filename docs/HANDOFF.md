@@ -60,3 +60,4 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Planner script and all element IDs used by `ui/app.mjs` unchanged.
 - Tests: npm test passes; browser check on local dev server (sign-in, build/save 68 IMA drafts, approve, dashboard, brand filter, calendar, create, queue) at 1440px and 390px, no console errors.
 - ChatGPT: Music tab should plug into this shell as a new `.view` with a sidebar link (replace the "Songs · Soon" item).
+- Merged PR #7 with owner approval and deployed to production (dpl_Hg4GTkhTh85koAXSdv87Cbi6UGEk, main 31e817b), READY. Verified live: new dashboard files served; database connected; owner account exists.
