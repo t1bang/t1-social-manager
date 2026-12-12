@@ -28,3 +28,15 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - docs/MUSIC_CAMPAIGNS.md: proposed logical data model, UX and acceptance checks; no database migration or implementation.
 - Verification: compared module script before/after; no browser or npm tests run in this environment. Review PR before merge; manual deployment after merge when coordinated.
 - No changes to api/, lib/, vercel.json, DNS or production. Claude owns auth/database/queue/Meta. Do not enable DNS until auth is verified.
+
+## 2026-12-12 — Claude — Sign-in, database, queue, publisher, Meta storage
+- Branch: `claude/auth-db-queue` (based on `chatgpt/branding-music-design`, so it includes PR #3). PR to `main`.
+- Reviewed PR #3: npm 8/8, browser check desktop 1280px and mobile 390px, IMA builder OK, no console errors. Approved; owner to merge (auto mode blocked Claude from merging another agent's PR).
+- Added: `lib/db.mjs` + `lib/migrations.mjs` (Postgres/Neon, auto-migrations, music schema from ChatGPT's proposal with changes listed in `docs/DATA_MODEL.md`); `lib/auth.mjs` + `api/auth/*` (one owner, setup only from the Vercel-protected address, scrypt, DB sessions, lockout); `lib/queue.mjs` + `api/posts.js` (drafts, approval rules, edit → back to draft, dedupe); `lib/worker.mjs` + `api/cron.js` (atomic claim, retries, needs_check, Instagram processing step); `lib/secrets.mjs` (AES-GCM tokens); `api/accounts.js`; Meta callback now stores tokens encrypted and shows nothing; `api/publish.js` is check-only; `ui/app.mjs` (sign-in, Save to queue, queue, accounts); `.github/workflows/publisher.yml` (every 10 min); `scripts/dev-server.mjs`.
+- index.html: added sign-in panel, account bar, queue and accounts sections, `window.t1Draft`, mobile card layout for tables. ChatGPT: styling of these sections is yours; please keep element IDs used by `ui/app.mjs`.
+- Removed `data/schedule.json` (replaced by the database queue).
+- Tests: `npm test` 22/22 (PGlite database, fake Meta API: auth, lockout, cross-site block, dedupe, approval rules, family/Instagram block, publish once under parallel runs, Reel processing, retry/backoff, needs_check, stale lock). Browser: full flow on local dev server (setup, save 68 drafts, approve, sign out/in), desktop and 390px.
+- Not deployed to production: it needs the database first, or the app would show "database not connected".
+- Owner actions needed: merge PR #3 and PR #4; add Neon Postgres in Vercel (Storage); Claude then sets TOKEN_KEY/CRON_SECRET, deploys, owner creates the account on t1-social-manager.vercel.app; Meta app creation.
+- Next for ChatGPT: Music tab UI against the API contract in `docs/DATA_MODEL.md`; use `resources/logos/t1-entertainment.png` in the header (PR #4).
+- Next for Claude: music API, then Meta end-to-end test once the app exists.

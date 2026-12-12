@@ -18,11 +18,16 @@ label{display:block;margin-bottom:12px;font-weight:600}
 input,select,textarea,button{font:inherit;color:inherit;background:#242424;border:1px solid #666;border-radius:7px;padding:10px}
 label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}
 input[type=checkbox]{accent-color:var(--red)}button{cursor:pointer;background:#b81726;margin:0 8px 8px 0;font-weight:700;min-height:44px}button:hover:not(:disabled){background:#d51c2c}button:disabled{opacity:.5;cursor:not-allowed}a{color:#ff929a} :focus-visible{outline:3px solid #ff7884;outline-offset:3px}
-textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #444;white-space:pre-wrap;overflow-wrap:anywhere}th{color:#ddd;background:#222}section{overflow:auto}p{line-height:1.5}td textarea{min-height:220px;min-width:260px;font-size:14px}td input{width:100%;min-width:200px}.muted{color:#bbb;font-size:14px}.bad{color:#ff8a8a}.ok{color:#8fe39a}#imaPreview{border-top:3px solid var(--gold)}#ima{border-color:var(--gold)}[hidden]{display:none!important}
+textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #444;white-space:pre-wrap;overflow-wrap:anywhere}th{color:#ddd;background:#222}section{overflow:auto}p{line-height:1.5}td textarea{min-height:220px;min-width:260px;font-size:14px}td input{width:100%;min-width:200px}.muted{color:#bbb;font-size:14px}.bad{color:#ff8a8a}.ok{color:#8fe39a}#imaPreview{border-top:3px solid var(--gold)}#ima{border-color:var(--gold)}[hidden]{display:none!important}.account-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:-8px 0 20px}.account-bar button{margin:0;min-height:36px;padding:6px 12px}#who{color:#ccc}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:#333}.st-approved,.st-published{background:#1d5a2c}.st-failed,.st-needs_check{background:#7a1520}.st-processing,.st-publishing{background:#6b5314}.st-canceled{background:#444;color:#aaa}.checklist{padding-left:20px;line-height:1.8}.row-actions button{min-height:36px;padding:6px 10px;font-size:14px}.row-edit textarea{min-height:120px}@media(max-width:700px){#queue table,#queue tbody,#queue tr,#queue td,#accounts table,#accounts tbody,#accounts tr,#accounts td{display:block;width:100%}#queue thead,#accounts thead{display:none}#queue tr,#accounts tr{border-bottom:1px solid #444;padding:12px 0}#queue td,#accounts td{border:0;padding:4px 0}.row-actions button{width:auto;margin:0 6px 6px 0}}
 @media(max-width:600px){main{padding:16px 12px}form,section{padding:14px}button{width:100%;margin-right:0}.grid{grid-template-columns:1fr}header{padding:14px 0}}
 </style>
 <main>
 <header><p class="eyebrow">T1 Entertainment / Content command center</p><h1>T1 Social Manager</h1><p class="subtitle">Plan. Create. Schedule. Grow. <span class="ima-label">Iowa Music Awards priority campaign.</span></p></header>
+<nav id="accountBar" class="account-bar" hidden><span id="who"></span><a href="#planner">Planner</a><a href="#queue">Queue</a><a href="#accounts">Accounts</a><button type="button" id="signout">Sign out</button></nav>
+<section id="auth" hidden><h2 id="authTitle">Sign in</h2><p id="authNote" class="muted"></p>
+<form id="authForm"><div class="grid"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label></div>
+<button id="authButton">Sign in</button><p id="authStatus" role="status"></p></form></section>
+<div id="app" hidden>
 <form id="planner">
 <h2>Bulk campaign planner</h2>
 <p>Build a schedule, test it, and export it. Nothing posts to Facebook or Instagram until live posting is switched on.</p>
@@ -41,11 +46,20 @@ Hip Hop
 Country
 Pop
 R&amp;B</textarea></label>
-<button>Preview schedule</button><button type="button" id="ima">Build IMA category posts</button><button type="button" id="save" disabled>Export draft (JSON)</button><button type="button" id="test" disabled>Test publish (nothing posts)</button> <a href="./api/meta/login">Connect Meta</a>
+<button>Preview schedule</button><button type="button" id="ima">Build IMA category posts</button><button type="button" id="save" disabled>Export draft (JSON)</button><button type="button" id="test" disabled>Test publish (nothing posts)</button><button type="button" id="queueSave">Save to queue as drafts</button>
 <p id="status" role="status"></p>
 </form>
 <section id="preview" hidden><h2>Draft schedule</h2><table><thead><tr><th>Central date and time</th><th>Category</th><th>Caption</th><th>Media URL</th><th>Platforms</th></tr></thead><tbody></tbody></table></section>
 <section id="imaPreview" hidden><h2>IMA category posts</h2><p class="muted" id="imaNote"></p><table><thead><tr><th>Central date and time</th><th>Category and song</th><th>Caption (edit freely)</th><th>Video or picture link</th><th>Test result</th></tr></thead><tbody></tbody></table></section>
+<section id="queue"><h2>Post queue</h2><p class="muted">Saved posts wait here as drafts. Nothing publishes until you approve it, live posting is on, and the brand's account is connected.</p>
+<div class="grid"><label>Brand<select id="qBrand"><option value="">All brands</option></select></label><label>Status<select id="qStatus"><option value="draft,approved,processing,failed,needs_check">Open</option><option value="draft">Drafts</option><option value="approved">Approved</option><option value="failed,needs_check">Needs attention</option><option value="published">Published</option><option value="canceled">Canceled</option><option value="">Everything</option></select></label></div>
+<button type="button" id="qRefresh">Refresh</button><button type="button" id="qApproveAll">Approve all ready drafts shown</button><p id="qStatusLine" role="status"></p>
+<table><thead><tr><th>Central time</th><th>Post</th><th>Caption and media</th><th>Status</th><th>Actions</th></tr></thead><tbody id="qBody"></tbody></table></section>
+<section id="accounts"><h2>Accounts and publishing</h2><ul id="setupList" class="checklist"></ul>
+<p><a id="connectMeta" href="./api/meta/login">Connect Meta (Facebook Pages and Instagram)</a></p>
+<table><thead><tr><th>Platform</th><th>Account</th><th>Posts for brand</th></tr></thead><tbody id="accBody"></tbody></table>
+<button type="button" id="runNow">Run publisher now</button><p id="accStatus" role="status"></p></section>
+</div>
 </main>
 <script type="module">
 import {buildCampaign} from './lib/ima.mjs';
@@ -59,6 +73,7 @@ const status = document.querySelector('#status');
 const zone = 'America/Chicago';
 form.elements.date.value = new Intl.DateTimeFormat('en-CA', {timeZone: zone}).format(new Date());
 let draft;
+window.t1Draft = () => draft;
 const settings = () => {
   const f = new FormData(form);
   return {fields: f, platforms: f.getAll('platform'), date: f.get('date'), time: f.get('time'), count: Number(f.get('count')), interval: Number(f.get('interval'))};
@@ -126,4 +141,5 @@ test.addEventListener('click', async () => {
   } catch (e) { status.textContent = e.message; }
 });
 </script>
+<script type="module" src="./ui/app.mjs"></script>
 </html>

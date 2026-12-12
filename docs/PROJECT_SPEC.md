@@ -20,3 +20,5 @@ Existing Vercel project t1-social-manager. Custom domain social.t1entertainment.
 2. Brand UI, calendar, recurring rules, content inventory and assistant.
 3. IMA publishing integration and approved scheduling; then other brands.
 4. Clip tools, song campaigns, analytics and trends. Test each integration end-to-end.
+## Implementation status (2026-12-12, Claude)
+Owner sign-in, Postgres database, post queue with owner approval, publisher worker (Facebook Pages, Instagram incl. Reels) and server-side Meta token storage are built and tested locally (see docs/DATA_MODEL.md). Waiting on: Neon database in Vercel, TOKEN_KEY, Meta app, CRON_SECRET, then one end-to-end test post. Approval rule: every post must be approved by the owner; editing an approved post sends it back to draft.
