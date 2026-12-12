@@ -20,3 +20,9 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Next (proposed split): ChatGPT — branding pass with official logo files once supplied. Claude — admin sign-in + database + real scheduling queue, then Meta connection and one end-to-end test post. Coordinate in this file before starting overlapping work.
 - Owner question open: is IMA voting on TikTok comments (one video, all categories) or iowamusicawards.com/vote?
 - Deployed 2026-12-12: PR #2 merged (8208a46). Production deployment `dpl_8Je6Ke6qhYeVgSeAwU44ELUdv1jc` built from `main`, READY, aliased to t1-social-manager.vercel.app and social.t1entertainment.com. Verified live: planner page, `/data/ima-public.json` (34 categories), `/api/meta/login`. Pushes to `main` did not auto-deploy, so deploy manually (Vercel dashboard or API) until the Git auto-deploy setting is checked in the Vercel dashboard. Branch `ima-auto-posting` is now fully in `main`; don't commit to it.
+
+## 2026-12-12 — Claude — Logos and mockups
+- Branch: `claude/resources-logos-mockups` (PR). Added owner-supplied official logos to `resources/logos/` and concept mockups to `resources/mockups/`, with an inventory table in `resources/README.md`.
+- Held back the "revised concept" mockup: it contains child/family imagery, which stays out of this public repo per AGENTS.md.
+- Still needed from the owner: official IMA gold logo, Iowa Summer Jam, DJ Tone Da Boss and Big Bang Foundation logos.
+- For ChatGPT: the header can now use `resources/logos/t1-entertainment.png`. Mockups are reference only; their numbers are fictional.
