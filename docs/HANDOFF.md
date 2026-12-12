@@ -20,3 +20,11 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Next (proposed split): ChatGPT — branding pass with official logo files once supplied. Claude — admin sign-in + database + real scheduling queue, then Meta connection and one end-to-end test post. Coordinate in this file before starting overlapping work.
 - Owner question open: is IMA voting on TikTok comments (one video, all categories) or iowamusicawards.com/vote?
 - Deployed 2026-12-12: PR #2 merged (8208a46). Production deployment `dpl_8Je6Ke6qhYeVgSeAwU44ELUdv1jc` built from `main`, READY, aliased to t1-social-manager.vercel.app and social.t1entertainment.com. Verified live: planner page, `/data/ima-public.json` (34 categories), `/api/meta/login`. Pushes to `main` did not auto-deploy, so deploy manually (Vercel dashboard or API) until the Git auto-deploy setting is checked in the Vercel dashboard. Branch `ima-auto-posting` is now fully in `main`; don't commit to it.
+
+
+## 2026-12-12 — ChatGPT — Branding and music design
+- Branch chatgpt/branding-music-design, based on current main after PR #2.
+- index.html: red/black/white responsive styling, condensed font stack, gold IMA accent, focus and disabled states; existing module script preserved byte-for-byte. Official logo files pending; text header only.
+- docs/MUSIC_CAMPAIGNS.md: proposed logical data model, UX and acceptance checks; no database migration or implementation.
+- Verification: compared module script before/after; no browser or npm tests run in this environment. Review PR before merge; manual deployment after merge when coordinated.
+- No changes to api/, lib/, vercel.json, DNS or production. Claude owns auth/database/queue/Meta. Do not enable DNS until auth is verified.
