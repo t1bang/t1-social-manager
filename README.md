@@ -16,7 +16,7 @@ Shared project rules: AGENTS.md, CLAUDE.md, docs/PROJECT_SPEC.md, docs/HANDOFF.m
 ## Settings in Vercel
 | Setting | What it is |
 |---|---|
-| `DATABASE_URL` | Added automatically when you add a Neon database under Storage |
+| `NEON_DATABASE_URL` | Added automatically by the Neon database `t1-social-manager-db` (Storage tab, connection prefix NEON). `DATABASE_URL` also works |
 | `TOKEN_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts Meta tokens |
 | `META_APP_ID`, `META_APP_SECRET` | From the Meta Business app (Facebook Login for Business) |
 | `CRON_SECRET` | Random string; Vercel cron and the GitHub timer send it |

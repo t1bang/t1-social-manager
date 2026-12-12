@@ -7,12 +7,12 @@ import {readFile, stat} from 'node:fs/promises';
 import {join, extname, normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PGlite} from '@electric-sql/pglite';
-import {pgliteAdapter, useDatabase} from '../lib/db.mjs';
+import {databaseUrl, pgliteAdapter, useDatabase} from '../lib/db.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.argv[2]) || 3000;
 const asVercel = process.argv.includes('--as-vercel-app');
-if (!process.env.DATABASE_URL) useDatabase(pgliteAdapter(new PGlite()));
+if (!databaseUrl()) useDatabase(pgliteAdapter(new PGlite()));
 const types = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css'};
 
 function vercelRes(res) {
