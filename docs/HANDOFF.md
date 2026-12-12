@@ -9,3 +9,13 @@ Append dated entries after each task; include agent, branch/commit, changes, tes
 
 ## 2026-12-12 — ChatGPT — Music campaigns
 Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklist and weekly programming alignment. Requirements only; no code or tests. Next: collect tracklist, target dates and asset status; implement persistent campaign records.
+
+## 2026-12-12 — Claude — Code audit and merge
+- Branch: `claude/merge-ima-auto-posting` (PR into `main`). Supersedes PR #1.
+- Audit: full findings in `docs/AUDIT-2026-12-12.md`. The working app had been living only on branch `ima-auto-posting` (Dec 7), which production ran; `main` had docs + the old static planner.
+- Change: merged `ima-auto-posting` into `main` with owner approval. No conflicts; all docs from `main` kept (AGENTS, CLAUDE, spec, MUSIC_CAMPAIGNS, resources). App files are identical to what production ran. Vercel production to deploy from `main`.
+- Tests: `npm test` 8/8 pass after merge. Live checks (before merge) on t1-social-manager.vercel.app: `/api/entrants` returns the artist list; `/api/meta/login` reports Meta app ID/secret missing. No live publishing tested.
+- Vercel env: only `IMA_ENTRANTS_JSON`. DNS for social.t1entertainment.com still misconfigured.
+- Blockers: no admin sign-in (custom domain would expose `/api/publish`), no database, Instagram cron reads a static empty file, Meta app not created.
+- Next (proposed split): ChatGPT — branding pass with official logo files once supplied. Claude — admin sign-in + database + real scheduling queue, then Meta connection and one end-to-end test post. Coordinate in this file before starting overlapping work.
+- Owner question open: is IMA voting on TikTok comments (one video, all categories) or iowamusicawards.com/vote?
