@@ -4,10 +4,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T1 Social Manager</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#151515;color:#fafafa;font:16px system-ui}main{max-width:1100px;margin:auto;padding:32px 20px}header{border-bottom:4px solid #ed343c;margin-bottom:24px}h1{font-size:clamp(2rem,7vw,4rem);margin:0 0 12px;text-transform:uppercase}form,section{background:#222;padding:20px;border-radius:12px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:block;margin-bottom:12px}input,select,textarea,button{font:inherit;color:inherit;background:#333;border:1px solid #777;border-radius:5px;padding:9px}label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}button{cursor:pointer;background:#ba222b;margin-right:8px}textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #666;white-space:pre-wrap;overflow-wrap:anywhere}section{overflow:auto}p{line-height:1.5}td textarea{min-height:220px;min-width:260px;font-size:14px}td input{width:100%;min-width:200px}.muted{color:#bbb;font-size:14px}.bad{color:#ff8a8a}.ok{color:#8fe39a}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--red:#e51d2e;--panel:#171717;--line:#383838;--gold:#e4bb62}
+body{margin:0;background:#090909;color:#fafafa;font:16px system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:28px 20px}
+header{border-bottom:3px solid var(--red);margin-bottom:24px;padding:20px 0;background:linear-gradient(90deg,#240b0e,transparent)}
+h1,h2,.eyebrow{font-family:"Arial Narrow","Roboto Condensed",Impact,system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.025em}
+h1{font-size:clamp(2rem,6vw,3.6rem);margin:0 0 8px;line-height:1.05}
+h2{font-size:1.45rem;margin-top:0}.eyebrow{color:#ff6570;font-size:.8rem;letter-spacing:.15em}.subtitle{color:#ccc;margin:0}.ima-label{color:var(--gold)}
+form,section{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:12px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+label{display:block;margin-bottom:12px;font-weight:600}
+input,select,textarea,button{font:inherit;color:inherit;background:#242424;border:1px solid #666;border-radius:7px;padding:10px}
+label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px}
+input[type=checkbox]{accent-color:var(--red)}button{cursor:pointer;background:#b81726;margin:0 8px 8px 0;font-weight:700;min-height:44px}button:hover:not(:disabled){background:#d51c2c}button:disabled{opacity:.5;cursor:not-allowed}a{color:#ff929a} :focus-visible{outline:3px solid #ff7884;outline-offset:3px}
+textarea{min-height:130px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #444;white-space:pre-wrap;overflow-wrap:anywhere}th{color:#ddd;background:#222}section{overflow:auto}p{line-height:1.5}td textarea{min-height:220px;min-width:260px;font-size:14px}td input{width:100%;min-width:200px}.muted{color:#bbb;font-size:14px}.bad{color:#ff8a8a}.ok{color:#8fe39a}#imaPreview{border-top:3px solid var(--gold)}#ima{border-color:var(--gold)}[hidden]{display:none!important}
+@media(max-width:600px){main{padding:16px 12px}form,section{padding:14px}button{width:100%;margin-right:0}.grid{grid-template-columns:1fr}header{padding:14px 0}}
 </style>
 <main>
-<header><h1>T1 Social Manager</h1></header>
+<header><p class="eyebrow">T1 Entertainment / Content command center</p><h1>T1 Social Manager</h1><p class="subtitle">Plan. Create. Schedule. Grow. <span class="ima-label">Iowa Music Awards priority campaign.</span></p></header>
 <form id="planner">
 <h2>Bulk campaign planner</h2>
 <p>Build a schedule, test it, and export it. Nothing posts to Facebook or Instagram until live posting is switched on.</p>
