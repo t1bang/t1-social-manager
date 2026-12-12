@@ -46,3 +46,7 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Next for ChatGPT: Music tab UI against the API contract in `docs/DATA_MODEL.md`; use `resources/logos/t1-entertainment.png` in the header (PR #4).
 - Next for Claude: music API, then Meta end-to-end test once the app exists.
 - Preview deployed (not production): t1-social-manager-git-claude-auth-db-queue-t1-bang.vercel.app (dpl_AG6GmxqbN62kh3QRNJQeg3oQTTBj), READY. Verified on Vercel: `/api/auth/session` reports database not connected; `/api/posts` returns 503 DB_MISSING; static UI served.
+
+## 2026-12-12 — Claude — Database connected
+- With owner approval, created Neon Postgres `t1-social-manager-db` (Free plan, Washington D.C./iad1, no Neon Auth) and connected it to the project for Production and Preview with prefix `NEON` (so `NEON_DATABASE_URL`, no per-deployment branches). Set `TOKEN_KEY` and `CRON_SECRET` (sensitive) in Vercel.
+- Branch `claude/neon-env-name`: `lib/db.mjs` reads `NEON_DATABASE_URL` too. npm test passes.

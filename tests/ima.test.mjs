@@ -57,3 +57,9 @@ test('library song match and Meta connect links', async () => {
   assert.equal(readCookie({headers: {cookie: 'a=1; meta_state=abc'}}, 'meta_state'), 'abc');
   assert.equal(esc('<b>'), '&lt;b&gt;');
 });
+test('database address is read from the Neon connection name', async () => {
+  const {databaseUrl} = await import('../lib/db.mjs');
+  assert.equal(databaseUrl({NEON_DATABASE_URL: 'postgres://n'}), 'postgres://n');
+  assert.equal(databaseUrl({DATABASE_URL: 'postgres://d', NEON_DATABASE_URL: 'postgres://n'}), 'postgres://d');
+  assert.equal(databaseUrl({}), '');
+});
