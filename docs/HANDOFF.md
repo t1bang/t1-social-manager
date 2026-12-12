@@ -61,3 +61,7 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Tests: npm test passes; browser check on local dev server (sign-in, build/save 68 IMA drafts, approve, dashboard, brand filter, calendar, create, queue) at 1440px and 390px, no console errors.
 - ChatGPT: Music tab should plug into this shell as a new `.view` with a sidebar link (replace the "Songs · Soon" item).
 - Merged PR #7 with owner approval and deployed to production (dpl_Hg4GTkhTh85koAXSdv87Cbi6UGEk, main 31e817b), READY. Verified live: new dashboard files served; database connected; owner account exists.
+
+## 2026-12-12 — Claude — Account map from owner
+- Added "Account map" to docs/PROJECT_SPEC.md: which Facebook Pages, Instagram, TikTok, Threads, X and YouTube accounts the app must post to, and what each platform allows. Personal Facebook profile can't be automated. TikTok and YouTube need app audits before posts are public; X needs paid API billing.
+- Pending code (Claude): rename brand "Big Bang" to "Big Bang Foundation"; widen `social_accounts.platform` / `posts.platform` for tiktok, threads, x, youtube when those integrations start; let one account serve more than one brand if the owner says @djtonedaboss covers both Tone Da Boss and DJ Tone Da Boss.

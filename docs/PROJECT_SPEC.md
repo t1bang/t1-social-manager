@@ -22,3 +22,17 @@ Existing Vercel project t1-social-manager. Custom domain social.t1entertainment.
 4. Clip tools, song campaigns, analytics and trends. Test each integration end-to-end.
 ## Implementation status (2026-12-12, Claude)
 Owner sign-in, Postgres database, post queue with owner approval, publisher worker (Facebook Pages, Instagram incl. Reels) and server-side Meta token storage are built and tested locally (see docs/DATA_MODEL.md). Waiting on: Neon database in Vercel, TOKEN_KEY, Meta app, CRON_SECRET, then one end-to-end test post. Approval rule: every post must be approved by the owner; editing an approved post sends it back to draft.
+
+## Account map (owner, 2026-12-12)
+| Platform | Accounts | How it can post |
+|---|---|---|
+| Facebook Pages | Tone Da Boss; DJ Tone Da Boss; T1 Entertainment; Iowa Music Awards; Iowa Summer Jam; Big Bang Foundation | Meta Pages API (built). Needs the Meta app and each Page approved in Connect Meta. |
+| Facebook personal profile | Tone D. Boss (personal) | Not possible by API (Meta removed profile posting in 2018). Plan/reminder only; owner posts manually. |
+| Instagram | @djtonedaboss; @t1entertainment; @iowamusicawards; @iowasummerjam | Instagram Graph API (built). Each must be a Business/Creator account linked to one of the Facebook Pages above. Open question: which brand(s) @djtonedaboss posts for (Tone Da Boss and/or DJ Tone Da Boss). |
+| TikTok | Tone Da Boss; @t1entertainment | Content Posting API (not built). Posts stay private until TikTok audits the app. |
+| Threads | @tonedaboss | Threads API from Meta (not built). |
+| X | @tonedaboss; @t1entertainment; @iowamusicawards; @iowasummerjam | X API (not built). Paid pay-per-use for new developers; owner must set up billing. |
+| YouTube | @t1entertainment; @tonedaboss | YouTube Data API uploads (not built). Uploads stay private until Google audits the project. |
+
+Brand rename pending in the next code PR: "Big Bang" -> "Big Bang Foundation".
+
