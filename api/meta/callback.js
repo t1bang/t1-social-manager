@@ -1,33 +1,49 @@
-// Facebook sends Tone back here after he approves. Shows the Page and Instagram IDs and a long-lasting Page token for him to paste into Vercel.
-// Nothing is stored and nothing is posted.
+// Facebook sends the owner back here after approving. Saves each Page and its Instagram account with the
+// Page token encrypted in the database. Nothing is shown on screen and nothing is posted.
+import {route} from '../../lib/http.mjs';
 import {GRAPH, esc, page, readCookie, redirectUri} from '../../lib/connect.mjs';
-async function get(path, params) {
-  const r = await fetch(`${GRAPH}/${path}?${new URLSearchParams(params)}`);
+import {encryptToken} from '../../lib/secrets.mjs';
+async function get(path, params, f) {
+  const r = await f(`${GRAPH}/${path}?${new URLSearchParams(params)}`);
   const body = await r.json().catch(() => ({}));
   if (!r.ok || body.error) throw new Error(body.error?.message || `Meta returned ${r.status}`);
   return body;
 }
-export default async function handler(req, res) {
+export async function saveAccounts(db, pages) {
+  const brands = await db.query('SELECT id, lower(name) AS name FROM brands');
+  const brandFor = name => brands.find(b => b.name === String(name || '').toLowerCase())?.id || null;
+  let saved = 0;
+  for (const p of pages) {
+    const enc = encryptToken(p.access_token);
+    const rows = [{platform: 'facebook', external_id: p.id, name: p.name, username: null, page: null}];
+    if (p.instagram_business_account?.id) rows.push({platform: 'instagram', external_id: p.instagram_business_account.id, name: p.name, username: p.instagram_business_account.username || null, page: p.id});
+    for (const r of rows) {
+      await db.query(`INSERT INTO social_accounts (platform, external_id, name, username, facebook_page_id, token_enc, brand_id)
+        VALUES ($1, $2, $3, $4, $5, $6, (SELECT $7::text WHERE NOT EXISTS (SELECT 1 FROM social_accounts WHERE brand_id = $7 AND platform = $1)))
+        ON CONFLICT (platform, external_id) DO UPDATE SET name = EXCLUDED.name, username = EXCLUDED.username, facebook_page_id = EXCLUDED.facebook_page_id, token_enc = EXCLUDED.token_enc, updated_at = now()`,
+        [r.platform, r.external_id, r.name, r.username, r.page, enc, brandFor(p.name)]);
+      saved++;
+    }
+  }
+  return saved;
+}
+export default route(async ({req, res, db}) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Set-Cookie', 'meta_state=; Path=/api/meta; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
   const {code, state, error_description} = req.query || {};
-  const fail = msg => res.status(400).send(page('Connect Meta', `<h1>Not connected</h1><p>${esc(msg)}</p><p><a href="/api/meta/login">Try again</a></p>`));
+  const fail = msg => res.status(400).send(page('Connect Meta', `<h1>Not connected</h1><p>${esc(msg)}</p><p><a href="/api/meta/login">Try again</a> · <a href="/">Back</a></p>`));
   if (error_description) return fail(error_description);
   if (!code || !state || state !== readCookie(req, 'meta_state')) return fail('The sign-in link expired or did not match. Press Connect Meta again.');
   try {
+    const f = globalThis.fetch;
     const app = {client_id: process.env.META_APP_ID, client_secret: process.env.META_APP_SECRET};
-    const short = await get('oauth/access_token', {...app, redirect_uri: redirectUri(req), code});
-    const long = await get('oauth/access_token', {...app, grant_type: 'fb_exchange_token', fb_exchange_token: short.access_token});
-    const pages = (await get('me/accounts', {fields: 'id,name,access_token,instagram_business_account{id,username}', access_token: long.access_token})).data || [];
-    if (!pages.length) return fail('Facebook did not share any Pages. Press Connect Meta again and tick the IMA Page and its Instagram account.');
-    const cards = pages.map(p => {
-      const ig = p.instagram_business_account;
-      return `<div class="card"><h2>${esc(p.name)}</h2>
-<p><b>FB_PAGE_ID</b>: <code>${esc(p.id)}</code></p>
-<p><b>IG_USER_ID</b>: ${ig ? `<code>${esc(ig.id)}</code> (@${esc(ig.username)})` : 'no Instagram professional account linked to this Page'}</p>
-<p><b>META_PAGE_TOKEN</b> (keep private):</p><textarea readonly>${esc(p.access_token)}</textarea></div>`;
-    }).join('');
-    res.status(200).send(page('Meta connected', `<h1>Meta connected</h1><p>Pick the Iowa Music Awards Page below and paste its three values into this project's Environment Variables in Vercel. This page doesn't save them, and nothing gets posted until <code>LIVE_POSTING</code> is set to <code>on</code>.</p>${cards}`));
-  } catch (e) { fail(e.message); }
-}
+    const short = await get('oauth/access_token', {...app, redirect_uri: redirectUri(req), code}, f);
+    const long = await get('oauth/access_token', {...app, grant_type: 'fb_exchange_token', fb_exchange_token: short.access_token}, f);
+    const pages = (await get('me/accounts', {fields: 'id,name,access_token,instagram_business_account{id,username}', limit: '100', access_token: long.access_token}, f)).data || [];
+    if (!pages.length) return fail('Facebook did not share any Pages. Press Connect Meta again and tick the brand Pages and their Instagram accounts.');
+    const saved = await saveAccounts(db, pages);
+    res.writeHead(302, {Location: `/?connected=${saved}#accounts`});
+    return res.end();
+  } catch (e) { return fail(e.message); }
+}, {admin: true});

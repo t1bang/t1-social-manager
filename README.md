@@ -1,25 +1,30 @@
 # T1 Social Manager
 
-Plans and schedules posts for T1 brands. For the Iowa Music Awards it builds one post per award category, tags the artists submitted in that category, and pairs each post with a song by a past IMA winner.
+Plans, approves and publishes posts for the T1 brands, starting with the Iowa Music Awards.
+Shared project rules: AGENTS.md, CLAUDE.md, docs/PROJECT_SPEC.md, docs/HANDOFF.md.
 
 ## How it works
-- `index.html`: the planner page. "Build IMA category posts" makes the category posts; "Test publish" checks them without posting.
-- `data/ima-public.json`: current categories and past winners, built from the IMA site's content.
-- `data/ima-entrants.json`: submitted artists and their social handles. Not stored in git; rebuild it with `node scripts/build-ima-data.mjs <path to iowa-music-awards/content>` and either include it in the Vercel deployment or paste its contents into the `IMA_ENTRANTS_JSON` setting in Vercel (served by `api/entrants.js`).
-- `api/publish.js`: checks a campaign. With live posting on, it schedules Facebook posts through Meta's Graph API.
-- `api/cron.js`: daily run at about 6 PM Central that posts that day's Instagram items from `data/schedule.json` (Instagram's API can't schedule ahead).
+- `index.html` + `ui/app.mjs`: the app. Sign in, build a schedule (or "Build IMA category posts"), **Save to queue as drafts**, then edit, approve or cancel each post in **Post queue**. Connect Meta and assign each Page/Instagram account to a brand under **Accounts and publishing**.
+- Nothing publishes unless the post is **approved**, the brand has a connected account, and `LIVE_POSTING=on`.
+- `api/cron.js` + `lib/worker.mjs`: the publisher. Posts each approved post when it's due. Facebook posts go out in one step; Instagram creates a container, waits for processing, then publishes. Meta refusals retry up to 3 times with backoff. If the result is unknown (timeout), the post becomes **Needs check** and is never resent automatically.
+- Triggers: Vercel cron once a day (free plan limit) and `.github/workflows/publisher.yml` every 10 minutes.
+- `lib/db.mjs`, `lib/migrations.mjs`: Postgres (Neon via Vercel). Migrations run automatically on first request.
+- `lib/auth.mjs`: one owner account (scrypt password hash, database sessions, sign-in lockout after 5 failures in 15 minutes). The account can only be created once, from the Vercel-protected `t1-social-manager.vercel.app` address.
+- Meta tokens are stored encrypted (AES-256-GCM, key in `TOKEN_KEY`) and never sent to the browser.
+- `data/ima-public.json`: IMA categories and past winners. The private entrant list comes from the `IMA_ENTRANTS_JSON` setting via `api/entrants.js` (signed-in only).
 
-## Turning on live posting
-Nothing posts until all of these are set in Vercel: `LIVE_POSTING=on`, `META_PAGE_TOKEN`, `FB_PAGE_ID`, `IG_USER_ID`, `CRON_SECRET`.
+## Settings in Vercel
+| Setting | What it is |
+|---|---|
+| `DATABASE_URL` | Added automatically when you add a Neon database under Storage |
+| `TOKEN_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts Meta tokens |
+| `META_APP_ID`, `META_APP_SECRET` | From the Meta Business app (Facebook Login for Business) |
+| `CRON_SECRET` | Random string; Vercel cron and the GitHub timer send it |
+| `LIVE_POSTING` | `on` to allow publishing. Anything else = nothing posts |
+| `IMA_ENTRANTS_JSON` | Private IMA entrant list (see `scripts/build-ima-data.mjs`) |
 
-Instagram posts that are videos go out as Reels, and the app looks the past winner's song up in Instagram's music library and adds it when it's there. Photo posts can't carry library music through Meta's API.
+Meta app redirect addresses to allow: `https://t1-social-manager.vercel.app/api/meta/callback` and, once DNS works, `https://social.t1entertainment.com/api/meta/callback`.
 
-## Connecting Meta
-
-1. Make a Business app at developers.facebook.com with Facebook Login for Business, and add `https://t1-social-manager.vercel.app/api/meta/callback` as a valid redirect address.
-2. Put the app's `META_APP_ID` and `META_APP_SECRET` in this project's Environment Variables in Vercel and redeploy.
-3. Open the app and press **Connect Meta**. Sign in, and approve the IMA Facebook Page and its Instagram account.
-4. Copy `FB_PAGE_ID`, `IG_USER_ID` and `META_PAGE_TOKEN` from the page you land on into Vercel. Nothing posts until `LIVE_POSTING` is `on`.
-
-## Tests
-`npm test`
+## Develop and test
+- `npm test` — unit and database tests (in-memory Postgres, fake Meta API).
+- `node scripts/dev-server.mjs 3000 --as-vercel-app` — local app on an in-memory database, for clicking through.

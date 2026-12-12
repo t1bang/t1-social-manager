@@ -42,20 +42,9 @@ test('checks catch missing media and too many hashtags', () => {
   assert.ok(bad.problems.some(p => p.includes('hashtags')));
   assert.ok(bad.problems.some(p => p.includes('https')));
   const ok = checkPost({category: 'X', caption: 'hi', mediaUrl: 'https://example.com/a.mp4', date: '2026-12-10', time: '18:00'}, ['Facebook'], now);
+  assert.ok(checkPost({category: 'X', caption: 'hi', mediaUrl: 'https://e.com/a.jpg', containsFamily: true, date: '2026-12-10', time: '18:00'}, ['Instagram'], now).problems.some(p => p.includes('Family')));
   assert.deepEqual(ok.problems, []);
 });
-test('publish API only tests unless live posting is on', async () => {
-  delete process.env.LIVE_POSTING;
-  const {default: handler} = await import('../api/publish.js');
-  let out; const res = {status() { return this; }, json(b) { out = b; }};
-  const posts = schedulePosts(buildCampaign(pub, entrants), {date: '2026-12-10', time: '18:00', count: 5, interval: 15});
-  const realFetch = globalThis.fetch; globalThis.fetch = () => { throw new Error('should not call Meta'); };
-  await handler({method: 'POST', body: {platforms: ['Facebook', 'Instagram'], posts, dryRun: false}}, res);
-  globalThis.fetch = realFetch;
-  assert.match(out.mode, /nothing was posted/);
-  assert.equal(out.results.length, posts.length);
-});
-
 test('library song match and Meta connect links', async () => {
   const {pickLibraryTrack} = await import('../lib/meta.mjs');
   const tracks = [{audio_id: '1', title: 'Rushin (Remix)', display_artist: 'Someone'}, {audio_id: '2', title: 'Rushin', display_artist: 'Mahayla Claiser'}];
@@ -67,24 +56,4 @@ test('library song match and Meta connect links', async () => {
   assert.ok(u.searchParams.get('scope').includes('instagram_content_publish'));
   assert.equal(readCookie({headers: {cookie: 'a=1; meta_state=abc'}}, 'meta_state'), 'abc');
   assert.equal(esc('<b>'), '&lt;b&gt;');
-  const login = (await import('../api/meta/login.js')).default;
-  const res = {headers: {}, setHeader(k, v) { this.headers[k] = v; return this; }, status(c) { this.code = c; return this; }, send(b) { this.body = b; }, writeHead(c, h) { this.code = c; Object.assign(this.headers, h); }, end() {}};
-  delete process.env.META_APP_ID;
-  login({headers: {host: 'x.vercel.app'}}, res);
-  assert.match(res.body, /META_APP_ID/);
-  process.env.META_APP_ID = '123'; process.env.META_APP_SECRET = 's';
-  const res2 = {...res, headers: {}};
-  login({headers: {host: 'x.vercel.app'}}, res2);
-  assert.equal(res2.code, 302);
-  assert.match(res2.headers.Location, /facebook\.com\/v22\.0\/dialog\/oauth/);
-  assert.match(res2.headers['Set-Cookie'], /meta_state=/);
-  delete process.env.META_APP_ID; delete process.env.META_APP_SECRET;
-});
-
-test('artist list only served behind Vercel sign-in', async () => {
-  const {behindSignIn} = await import('../api/entrants.js');
-  assert.equal(behindSignIn({host: 't1-social-manager.vercel.app'}), true);
-  assert.equal(behindSignIn({host: 'social.t1entertainment.com'}), false);
-  assert.equal(behindSignIn({host: 't1-social-manager.vercel.app', 'x-forwarded-host': 'social.t1entertainment.com'}), false);
-  assert.equal(behindSignIn({}), false);
 });

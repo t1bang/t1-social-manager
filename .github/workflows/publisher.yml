@@ -1,0 +1,25 @@
+# Runs the publisher every 10 minutes (Vercel's free plan only allows a daily cron).
+# Needs repository secret CRON_SECRET (same value as in Vercel) and repository variable WORKER_URL
+# (e.g. https://social.t1entertainment.com). Optional secret VERCEL_AUTOMATION_BYPASS_SECRET when
+# WORKER_URL is a Vercel-protected *.vercel.app address. Does nothing until those are set.
+name: Publisher timer
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publish due posts
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$WORKER_URL" ]; then echo "Publisher timer not set up yet."; exit 0; fi
+          extra=()
+          if [ -n "$BYPASS" ]; then extra=(-H "x-vercel-protection-bypass: $BYPASS"); fi
+          curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "${extra[@]}" "$WORKER_URL/api/cron"

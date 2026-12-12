@@ -1,0 +1,51 @@
+// Local test server: serves the static files and runs api/*.js like Vercel does, on an in-memory
+// Postgres (PGlite). Usage: node scripts/dev-server.mjs [port] [--as-vercel-app]
+// --as-vercel-app makes requests look like they came through t1-social-manager.vercel.app, so the
+// one-time owner setup can be tried locally. Never used in production.
+import http from 'node:http';
+import {readFile, stat} from 'node:fs/promises';
+import {join, extname, normalize} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {PGlite} from '@electric-sql/pglite';
+import {pgliteAdapter, useDatabase} from '../lib/db.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const port = Number(process.argv[2]) || 3000;
+const asVercel = process.argv.includes('--as-vercel-app');
+if (!process.env.DATABASE_URL) useDatabase(pgliteAdapter(new PGlite()));
+const types = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css'};
+
+function vercelRes(res) {
+  res.status = c => { res.statusCode = c; return res; };
+  res.json = b => { if (!res.getHeader('Content-Type')) res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(b)); return res; };
+  res.send = b => { res.end(typeof b === 'string' ? b : JSON.stringify(b)); return res; };
+  return res;
+}
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  if (asVercel) {
+    req.headers['x-forwarded-host'] = req.headers.host = 't1-social-manager.vercel.app';
+    if (req.headers.origin) req.headers.origin = 'https://t1-social-manager.vercel.app';
+  }
+  try {
+    if (url.pathname.startsWith('/api/')) {
+      const file = join(root, normalize(url.pathname).replace(/^\/+/, '') + '.js');
+      if (!file.startsWith(join(root, 'api'))) { res.statusCode = 404; return res.end(); }
+      const chunks = []; for await (const c of req) chunks.push(c);
+      const raw = Buffer.concat(chunks).toString();
+      req.body = /json/.test(req.headers['content-type'] || '') && raw ? JSON.parse(raw) : raw;
+      req.query = Object.fromEntries(url.searchParams);
+      const mod = await import(file);
+      return await mod.default(req, vercelRes(res));
+    }
+    let path = join(root, normalize(url.pathname === '/' ? '/index.html' : url.pathname));
+    if (!path.startsWith(root)) { res.statusCode = 404; return res.end(); }
+    await stat(path);
+    res.setHeader('Content-Type', types[extname(path)] || 'application/octet-stream');
+    res.end(await readFile(path));
+  } catch (e) {
+    if (e.code === 'ENOENT' || e.code === 'ERR_MODULE_NOT_FOUND') { res.statusCode = 404; return res.end('Not found'); }
+    console.error(e); res.statusCode = 500; res.end('Server error');
+  }
+}).listen(port, () => console.log(`T1 Social Manager dev server on http://localhost:${port}${asVercel ? ' (as vercel.app)' : ''}`));
