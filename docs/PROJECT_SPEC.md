@@ -27,7 +27,7 @@ Owner sign-in, Postgres database, post queue with owner approval, publisher work
 | Platform | Accounts | How it can post |
 |---|---|---|
 | Facebook Pages | Tone Da Boss; DJ Tone Da Boss; T1 Entertainment; Iowa Music Awards; Iowa Summer Jam; Big Bang Foundation | Meta Pages API (built). Needs the Meta app and each Page approved in Connect Meta. |
-| Facebook personal profile | Tone D. Boss (personal) | Not possible by API (Meta removed profile posting in 2018). Plan/reminder only; owner posts manually. |
+| Facebook personal profile | Tone D. Boss (personal) | Not possible by API (Meta removed profile posting in 2018). Owner has Instagram @djtonedaboss set to auto-share to this profile, but Instagram's auto-share reportedly does not fire for API-published posts — verify with the first live test; if it doesn't, the app shows a "share to personal Facebook" reminder for those posts. |
 | Instagram | @djtonedaboss; @t1entertainment; @iowamusicawards; @iowasummerjam | Instagram Graph API (built). Each must be a Business/Creator account linked to one of the Facebook Pages above. Open question: which brand(s) @djtonedaboss posts for (Tone Da Boss and/or DJ Tone Da Boss). |
 | TikTok | Tone Da Boss; @t1entertainment | Content Posting API (not built). Posts stay private until TikTok audits the app. |
 | Threads | @tonedaboss | Threads API from Meta (not built). |
