@@ -13,7 +13,7 @@ export const BRANDS = {
   'tone-da-boss': {name: 'Tone Da Boss', short: 'TDB', color: 'var(--b-tdb)'},
   'dj-tone-da-boss': {name: 'DJ Tone Da Boss', short: 'DJ', color: 'var(--b-dj)'},
   'iowa-summer-jam': {name: 'Iowa Summer Jam', short: 'ISJ', color: 'var(--b-isj)'},
-  'big-bang': {name: 'Big Bang', short: 'BB', color: 'var(--b-bb)'}
+  'big-bang': {name: 'Big Bang Foundation', short: 'BBF', color: 'var(--b-bb)'}
 };
 // docs/PROJECT_SPEC.md "Weekly programming"
 const WEEK = [
@@ -114,7 +114,7 @@ function renderStats(list) {
   const now = Date.now();
   const n = (f) => list.filter(f).length;
   const acc = window.t1Accounts;
-  const connected = acc ? acc.accounts.filter(a => !brand || a.brand_id === brand).length : 0;
+  const connected = acc ? acc.accounts.filter(a => !brand || (a.brand_ids || []).includes(brand)).length : 0;
   const cards = [
     {icon: 'cal', value: n(p => p.status === 'approved' && new Date(p.scheduled_at) >= now), label: 'Approved & scheduled', href: '#queue'},
     {icon: 'draft', value: n(p => p.status === 'draft'), label: 'Drafts to review', href: '#queue'},

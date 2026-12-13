@@ -27,7 +27,8 @@ const db = await freshDb();
 test('migrations run once and seed the brands', async () => {
   await migrate(db);
   const v = await db.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.deepEqual(v.map(r => r.version), [1, 2]);
+  assert.deepEqual(v.map(r => r.version), [1, 2, 3]);
+  assert.equal((await db.query(`SELECT name FROM brands WHERE id = 'big-bang'`))[0].name, 'Big Bang Foundation');
   const b = await db.query('SELECT id FROM brands ORDER BY id');
   assert.ok(b.some(r => r.id === 'iowa-music-awards'));
 });
@@ -161,15 +162,31 @@ const statusOf = async id => (await db.query('SELECT status, attempts, last_erro
 
 test('Meta callback saves accounts with encrypted tokens and auto-matches brands', async () => {
   const saved = await saveAccounts(db, [{id: 'page123', name: 'T1 Entertainment', access_token: 'PAGE-TOKEN', instagram_business_account: {id: 'ig456', username: 't1entertainment'}},
-    {id: 'page999', name: 'Some Other Page', access_token: 'OTHER'}]);
-  assert.equal(saved, 3);
-  const rows = await db.query('SELECT platform, external_id, brand_id, token_enc FROM social_accounts ORDER BY external_id');
-  assert.deepEqual(rows.map(r => [r.external_id, r.brand_id]), [['ig456', 't1-entertainment'], ['page123', 't1-entertainment'], ['page999', null]]);
+    {id: 'page999', name: 'Some Other Page', access_token: 'OTHER'},
+    {id: 'pageTDB', name: 'Tone Da Boss', access_token: 'TDB-TOKEN', instagram_business_account: {id: 'igDJ', username: 'DjToneDaBoss'}},
+    {id: 'pageDJ', name: 'DJ Tone Da Boss', access_token: 'DJ-TOKEN'}]);
+  assert.equal(saved, 6);
+  const map = await db.query(`SELECT s.external_id, ba.brand_id FROM social_accounts s LEFT JOIN brand_accounts ba ON ba.account_id = s.id ORDER BY s.external_id, ba.brand_id`);
+  assert.deepEqual(map.map(r => [r.external_id, r.brand_id]), [['ig456', 't1-entertainment'], ['igDJ', 'dj-tone-da-boss'], ['igDJ', 'tone-da-boss'],
+    ['page123', 't1-entertainment'], ['page999', null], ['pageDJ', 'dj-tone-da-boss'], ['pageTDB', 'tone-da-boss']]);
+  const rows = await db.query('SELECT token_enc FROM social_accounts');
   assert.ok(rows.every(r => !r.token_enc.includes('TOKEN') && !r.token_enc.includes('OTHER')));
   const r = await call(accounts, {cookie});
-  assert.equal(r.body.accounts.length, 3);
+  assert.equal(r.body.accounts.length, 6);
+  assert.deepEqual(r.body.accounts.find(a => a.external_id === 'igDJ').brand_ids, ['dj-tone-da-boss', 'tone-da-boss']);
   const out = JSON.stringify(r.body);
   assert.ok(!out.includes('token_enc') && !out.includes('PAGE-TOKEN') && !out.includes('v1:'), 'tokens never reach the browser');
+});
+
+test('owner can share one account across brands, but each brand gets one account per platform', async () => {
+  const [ig456] = await db.query(`SELECT id FROM social_accounts WHERE external_id = 'ig456'`);
+  let r = await call(accounts, {method: 'PATCH', cookie, body: {id: ig456.id, brandIds: ['t1-entertainment', 'tone-da-boss']}});
+  assert.equal(r.statusCode, 409, 'Tone Da Boss already posts to Instagram through @djtonedaboss');
+  r = await call(accounts, {method: 'PATCH', cookie, body: {id: ig456.id, brandIds: ['t1-entertainment', 'iowa-music-awards']}});
+  assert.equal(r.statusCode, 200);
+  r = await call(accounts, {method: 'PATCH', cookie, body: {id: ig456.id, brandIds: ['t1-entertainment']}});
+  assert.equal(r.statusCode, 200);
+  assert.equal((await call(accounts, {method: 'PATCH', cookie, body: {id: ig456.id, brandIds: ['nope']}})).statusCode, 400);
 });
 
 test('worker does nothing while live posting is off', async () => {
@@ -265,6 +282,24 @@ test('posts for a brand with no connected account wait instead of failing', asyn
   assert.equal((await statusOf(p.id)).status, 'approved');
   const list = (await call(posts, {cookie, query: {brand: 'iowa-summer-jam'}})).body.posts;
   assert.equal(list[0].account_ready, false);
+});
+
+test('@djtonedaboss publishes music posts for the artist brand and flyers for the DJ brand', async () => {
+  const f = fakeMeta();
+  const mk = async (brand, cat) => {
+    const at = new Date(Date.now() - 5 * 60000);
+    const v = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(at).map(p => [p.type, p.value]));
+    await createPosts(db, {brand, platforms: ['Instagram', 'Facebook'], posts: [{category: cat, caption: cat + ' #ToneDaBoss', mediaUrl: 'https://cdn.example.com/' + cat.replace(/ /g, '-') + '.jpg', date: `${v.year}-${v.month}-${v.day}`, time: `${v.hour}:${v.minute}`}]});
+    for (const p of await db.query(`SELECT id FROM posts WHERE source->>'category' = $1`, [cat])) { const u = await updatePost(db, p.id, 'approve', {}); assert.equal(u.post?.status, 'approved', JSON.stringify(u)); }
+  };
+  await mk('Tone Da Boss', 'New single');
+  await mk('DJ Tone Da Boss', 'Friday flyer');
+  await runWorker(db, {env: LIVE, fetch: f});
+  const st = await db.query(`SELECT source->>'category' AS c, platform, status FROM posts WHERE source->>'category' IN ('New single', 'Friday flyer') ORDER BY 1, 2`);
+  assert.ok(st.every(r => r.status === 'published'), JSON.stringify(st));
+  assert.equal(f.calls.filter(c => c.path === 'igDJ/media').length, 2, 'both brands post through @djtonedaboss');
+  assert.equal(f.calls.find(c => c.path === 'pageTDB/photos').params.access_token, 'TDB-TOKEN');
+  assert.equal(f.calls.find(c => c.path === 'pageDJ/photos').params.access_token, 'DJ-TOKEN');
 });
 
 test('cron endpoint needs the secret; owner can run it while signed in', async () => {

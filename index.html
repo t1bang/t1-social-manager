@@ -24,7 +24,7 @@
 
 <div class="content">
 <header class="top">
-<div class="brands" id="brandBar" role="toolbar" aria-label="Filter by brand"><button type="button" class="brand-tile" data-brand="" aria-pressed="true" title="All brands"><span class="wordmark">ALL</span></button><button type="button" class="brand-tile" data-brand="iowa-music-awards" aria-pressed="false" title="Iowa Music Awards"><span class="wordmark" style="color:var(--gold)">IOWA MUSIC<br>AWARDS</span><i class="dot" style="background:var(--b-ima)"></i></button><button type="button" class="brand-tile" data-brand="t1-entertainment" aria-pressed="false" title="T1 Entertainment"><img src="assets/brand/t1-entertainment.png" alt="T1 Entertainment"><i class="dot" style="background:var(--b-t1)"></i></button><button type="button" class="brand-tile" data-brand="tone-da-boss" aria-pressed="false" title="Tone Da Boss (artist)"><img src="assets/brand/tone-da-boss.png" alt="Tone Da Boss (artist)"><i class="dot" style="background:var(--b-tdb)"></i></button><button type="button" class="brand-tile" data-brand="dj-tone-da-boss" aria-pressed="false" title="DJ Tone Da Boss"><span class="wordmark">DJ TONE<br>DA BOSS</span><i class="dot" style="background:var(--b-dj)"></i></button><button type="button" class="brand-tile" data-brand="iowa-summer-jam" aria-pressed="false" title="Iowa Summer Jam"><span class="wordmark">IOWA<br>SUMMER JAM</span><i class="dot" style="background:var(--b-isj)"></i></button><button type="button" class="brand-tile" data-brand="big-bang" aria-pressed="false" title="Big Bang"><span class="wordmark">BIG BANG</span><i class="dot" style="background:var(--b-bb)"></i></button></div>
+<div class="brands" id="brandBar" role="toolbar" aria-label="Filter by brand"><button type="button" class="brand-tile" data-brand="" aria-pressed="true" title="All brands"><span class="wordmark">ALL</span></button><button type="button" class="brand-tile" data-brand="iowa-music-awards" aria-pressed="false" title="Iowa Music Awards"><span class="wordmark" style="color:var(--gold)">IOWA MUSIC<br>AWARDS</span><i class="dot" style="background:var(--b-ima)"></i></button><button type="button" class="brand-tile" data-brand="t1-entertainment" aria-pressed="false" title="T1 Entertainment"><img src="assets/brand/t1-entertainment.png" alt="T1 Entertainment"><i class="dot" style="background:var(--b-t1)"></i></button><button type="button" class="brand-tile" data-brand="tone-da-boss" aria-pressed="false" title="Tone Da Boss (artist)"><img src="assets/brand/tone-da-boss.png" alt="Tone Da Boss (artist)"><i class="dot" style="background:var(--b-tdb)"></i></button><button type="button" class="brand-tile" data-brand="dj-tone-da-boss" aria-pressed="false" title="DJ Tone Da Boss"><span class="wordmark">DJ TONE<br>DA BOSS</span><i class="dot" style="background:var(--b-dj)"></i></button><button type="button" class="brand-tile" data-brand="iowa-summer-jam" aria-pressed="false" title="Iowa Summer Jam"><span class="wordmark">IOWA<br>SUMMER JAM</span><i class="dot" style="background:var(--b-isj)"></i></button><button type="button" class="brand-tile" data-brand="big-bang" aria-pressed="false" title="Big Bang Foundation"><span class="wordmark">BIG BANG<br>FOUNDATION</span><i class="dot" style="background:var(--b-bb)"></i></button></div>
 <div class="userchip" id="accountBar"><div class="avatar" aria-hidden="true">TDB</div><div class="name"><b>Tone Da Boss</b><small id="who"></small></div><button type="button" class="ghost mobile-signout" id="signout2">Sign out</button></div>
 </header>
 
@@ -62,7 +62,7 @@
 <form id="planner">
 <p>Build a schedule, test it, and export it. Nothing posts to Facebook or Instagram until live posting is switched on.</p>
 <div class="grid">
-<label>Brand<select name="brand"><option>Iowa Music Awards</option><option>Tone Da Boss</option><option>T1 Entertainment</option><option>Iowa Summer Jam</option><option>Big Bang</option></select></label>
+<label>Brand<select name="brand"><option>Iowa Music Awards</option><option>Tone Da Boss</option><option>DJ Tone Da Boss</option><option>T1 Entertainment</option><option>Iowa Summer Jam</option><option>Big Bang Foundation</option></select></label>
 <label>Start date (Central)<input type="date" name="date" required></label>
 <label>First post (Central)<input type="time" name="time" value="18:00" required></label>
 <label>Posts per day<input type="number" name="count" min="1" max="24" value="5" required></label>
@@ -94,7 +94,7 @@ R&amp;B</textarea></label>
 <section class="view" data-view="accounts" id="view-accounts">
 <section id="accounts" class="panel"><h2>Accounts and publishing</h2><ul id="setupList" class="checklist"></ul>
 <p><a id="connectMeta" href="./api/meta/login">Connect Meta (Facebook Pages and Instagram)</a></p>
-<table><thead><tr><th>Platform</th><th>Account</th><th>Posts for brand</th></tr></thead><tbody id="accBody"></tbody></table>
+<table><thead><tr><th>Platform</th><th>Account</th><th>Posts for brands</th></tr></thead><tbody id="accBody"></tbody></table>
 <button type="button" id="runNow">Run publisher now</button><p id="accStatus" role="status"></p></section></section>
 </main>
 </div>

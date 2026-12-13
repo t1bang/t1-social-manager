@@ -9,6 +9,14 @@ async function get(path, params, f) {
   if (!r.ok || body.error) throw new Error(body.error?.message || `Meta returned ${r.status}`);
   return body;
 }
+// Owner's account map (docs/PROJECT_SPEC.md): which brands each Instagram account posts for.
+// @djtonedaboss: music posts as Tone Da Boss (artist), DJ flyers and dates as DJ Tone Da Boss.
+export const INSTAGRAM_BRANDS = {
+  djtonedaboss: ['tone-da-boss', 'dj-tone-da-boss'],
+  t1entertainment: ['t1-entertainment'],
+  iowamusicawards: ['iowa-music-awards'],
+  iowasummerjam: ['iowa-summer-jam']
+};
 export async function saveAccounts(db, pages) {
   const brands = await db.query('SELECT id, lower(name) AS name FROM brands');
   const brandFor = name => brands.find(b => b.name === String(name || '').toLowerCase())?.id || null;
@@ -18,10 +26,14 @@ export async function saveAccounts(db, pages) {
     const rows = [{platform: 'facebook', external_id: p.id, name: p.name, username: null, page: null}];
     if (p.instagram_business_account?.id) rows.push({platform: 'instagram', external_id: p.instagram_business_account.id, name: p.name, username: p.instagram_business_account.username || null, page: p.id});
     for (const r of rows) {
-      await db.query(`INSERT INTO social_accounts (platform, external_id, name, username, facebook_page_id, token_enc, brand_id)
-        VALUES ($1, $2, $3, $4, $5, $6, (SELECT $7::text WHERE NOT EXISTS (SELECT 1 FROM social_accounts WHERE brand_id = $7 AND platform = $1)))
-        ON CONFLICT (platform, external_id) DO UPDATE SET name = EXCLUDED.name, username = EXCLUDED.username, facebook_page_id = EXCLUDED.facebook_page_id, token_enc = EXCLUDED.token_enc, updated_at = now()`,
-        [r.platform, r.external_id, r.name, r.username, r.page, enc, brandFor(p.name)]);
+      const [acct] = await db.query(`INSERT INTO social_accounts (platform, external_id, name, username, facebook_page_id, token_enc)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        ON CONFLICT (platform, external_id) DO UPDATE SET name = EXCLUDED.name, username = EXCLUDED.username, facebook_page_id = EXCLUDED.facebook_page_id, token_enc = EXCLUDED.token_enc, updated_at = now()
+        RETURNING id`, [r.platform, r.external_id, r.name, r.username, r.page, enc]);
+      const known = r.platform === 'instagram' ? INSTAGRAM_BRANDS[String(r.username || '').toLowerCase()] : null;
+      for (const brand of known || [brandFor(p.name)].filter(Boolean)) {
+        await db.query('INSERT INTO brand_accounts (brand_id, platform, account_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [brand, r.platform, acct.id]);
+      }
       saved++;
     }
   }

@@ -8,6 +8,10 @@ Source of truth: `lib/migrations.mjs`. Postgres (Neon). Times stored UTC (`times
 - `posts` — the scheduling queue. `status`: draft → approved → publishing → (processing, Instagram only) → published; side states failed, needs_check, canceled. `dedupe_key` (unique) stops the same post being queued twice. `source` jsonb keeps planner context (category, song). `contains_family` blocks Instagram. `media_asset_id` optional link to the library.
 - `publish_attempts` — every Meta call per post, success or error.
 
+## Brand ↔ account map (migration 3)
+- `brand_accounts(brand_id, platform, account_id)`, primary key (brand_id, platform): each brand has at most one account per platform, but one account can post for several brands (owner: @djtonedaboss posts for Tone Da Boss and DJ Tone Da Boss). Replaces `social_accounts.brand_id` (now unused).
+- Meta callback auto-maps Pages by exact brand name and Instagram accounts by the owner's handle list (`INSTAGRAM_BRANDS` in `api/meta/callback.js`). The owner can change ticks on the Accounts screen.
+
 ## Music (migration 2) — review of ChatGPT's proposal in docs/MUSIC_CAMPAIGNS.md
 Accepted, with these changes:
 1. `owner_id` dropped everywhere (one owner); `brand_id` used instead on albums, songs and media_assets.
