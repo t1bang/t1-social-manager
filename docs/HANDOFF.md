@@ -78,3 +78,13 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Owner request: on phones the menu (Dashboard, Calendar, Create, Queue, Accounts) sits at the top, above the brand tiles, instead of a bottom tab bar. CSS only (`assets/app.css`, max-width 900px): sidebar becomes a sticky 64px top bar; brand bar sticks right under it. Desktop unchanged.
 - Tests: npm test passes; browser check at 390px (sticky positions verified after scrolling) and 1440px.
 - Merged PR #9 with owner approval; production deploy dpl_GLQm44xHJ99FLMShhQGdaLKxPTye (main af40208), READY; verified new phone CSS is served.
+
+## 2026-12-13 — Claude — Carousel posts and IMA Winner Spotlights
+- Branch `claude/winner-spotlight-carousels`. Owner asked to put the Winner Spotlight carousels (24 artists) into the app, one per day.
+- Migration 4: `posts.media_urls` (jsonb list) and `media_type` 'carousel'. A post with 2+ picture links is a carousel; one link works as before. Dedupe key only changes for carousels, so existing posts keep their keys.
+- `lib/meta.mjs`: Instagram carousel = one child container per picture (`is_carousel_item`), then a `CAROUSEL` container, then the usual status check and `media_publish`. Facebook = each picture uploaded with `published=false`, then one `/feed` post with `attached_media`. Checks: 2–10 pictures, all https, pictures only.
+- `ui/app.mjs`: queue shows "Carousel · N pictures" with thumbnails; editor edits the picture list (one link per line). New Queue button "Add IMA Winner Spotlights" loads `data/winner-spotlights.json` and saves it as drafts (owner still approves each).
+- Content: 65 public promo slides in `media/winner-spotlights/` (made from iowamusicawards.com photos), served from https://social.t1entertainment.com/media/winner-spotlights/ — the custom domain is the only address without Vercel Authentication, so Meta can only fetch from there. Schedule: Iowa Music Awards brand, Instagram + Facebook, noon Central daily Dec 14 2026 – Jan 6 2027; captions have 5 hashtags; January captions say "Tickets" instead of the Dec 31 submission deadline.
+- Tests: npm test 28/28 (new: carousel drafts and approval checks, Instagram carousel and Facebook multi-picture publishing with the fake Meta API, Winner Spotlight list validity). Browser: local dev server at 1440px and 390px — button adds 48 drafts once (second click adds 0), thumbnails and editor work, no console errors.
+- Not tested live: no Meta app yet, so no real carousel has been published. Nothing posts until the owner approves, Meta is connected and LIVE_POSTING=on.
+- Next: owner taps "Add IMA Winner Spotlights" on the Queue screen and approves; first live carousel should be watched as the end-to-end test.

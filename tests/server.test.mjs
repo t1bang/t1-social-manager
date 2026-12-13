@@ -27,7 +27,7 @@ const db = await freshDb();
 test('migrations run once and seed the brands', async () => {
   await migrate(db);
   const v = await db.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.deepEqual(v.map(r => r.version), [1, 2, 3]);
+  assert.deepEqual(v.map(r => r.version), [1, 2, 3, 4]);
   assert.equal((await db.query(`SELECT name FROM brands WHERE id = 'big-bang'`))[0].name, 'Big Bang Foundation');
   const b = await db.query('SELECT id FROM brands ORDER BY id');
   assert.ok(b.some(r => r.id === 'iowa-music-awards'));
@@ -136,7 +136,8 @@ function fakeMeta(behaviour = {}) {
     const reply = (status, body) => ({ok: status < 400, status, json: async () => body});
     const path = u.pathname.replace('/v22.0/', '');
     if (behaviour[path]) return behaviour[path](params, reply);
-    if (path.endsWith('/photos')) return reply(200, {id: 'photo1', post_id: 'page_post1'});
+    if (path.endsWith('/photos')) return params.published === 'false' ? reply(200, {id: 'upl_' + calls.length}) : reply(200, {id: 'photo1', post_id: 'page_post1'});
+    if (path.endsWith('/feed')) return reply(200, {id: 'page_feed1'});
     if (path.endsWith('/videos')) return reply(200, {id: 'video1'});
     if (path === 'ig_audio') return reply(200, {audio: []});
     if (path.endsWith('/media')) return reply(200, {id: 'container_' + calls.length});
@@ -152,7 +153,8 @@ async function approvedPost(platform, mediaUrl, minutesAgo = 5) {
   const at = new Date(Date.now() - minutesAgo * 60000);
   const central = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(at);
   const v = Object.fromEntries(central.map(p => [p.type, p.value]));
-  await createPosts(db, {brand: 'T1 Entertainment', platforms: [platform], posts: [{category: 'Test ' + Math.random(), caption: 'Hello Iowa #T1', mediaUrl, date: `${v.year}-${v.month}-${v.day}`, time: `${v.hour}:${v.minute}`}]});
+  const media = Array.isArray(mediaUrl) ? {mediaUrls: mediaUrl} : {mediaUrl};
+  await createPosts(db, {brand: 'T1 Entertainment', platforms: [platform], posts: [{category: 'Test ' + Math.random(), caption: 'Hello Iowa #T1', ...media, date: `${v.year}-${v.month}-${v.day}`, time: `${v.hour}:${v.minute}`}]});
   const [p] = await db.query(`SELECT id FROM posts WHERE brand_id = 't1-entertainment' AND status = 'draft' ORDER BY created_at DESC LIMIT 1`);
   const u = await updatePost(db, p.id, 'approve', {});
   assert.equal(u.post?.status, 'approved', JSON.stringify(u));
@@ -236,6 +238,73 @@ test('worker publishes an Instagram picture in one run and a Reel after processi
   assert.equal((await statusOf(reel)).status, 'published');
   assert.equal(f.calls.filter(c => c.path === 'ig456/media_publish').length, 1);
   void busy;
+});
+
+const SLIDES = ['https://cdn.example.com/s1.jpg', 'https://cdn.example.com/s2.jpg', 'https://cdn.example.com/s3.jpg'];
+
+test('carousel drafts keep their pictures in order and are checked before approval', async () => {
+  const day = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const draft = {brand: 'Iowa Music Awards', platforms: ['Instagram', 'Facebook'],
+    posts: [{category: 'Winner Spotlight: Test', caption: 'Congrats #IowaMusicAwards', mediaUrls: SLIDES, date: day, time: '12:00'}]};
+  assert.deepEqual(await createPosts(db, draft), {created: 2, skipped: 0});
+  assert.deepEqual(await createPosts(db, draft), {created: 0, skipped: 2}, 'saving twice adds nothing');
+  const rows = await db.query(`SELECT id, platform, media_type, media_url, media_urls FROM posts WHERE source->>'category' = 'Winner Spotlight: Test' ORDER BY platform`);
+  assert.deepEqual(rows.map(r => [r.platform, r.media_type, r.media_url, r.media_urls]),
+    [['facebook', 'carousel', SLIDES[0], SLIDES], ['instagram', 'carousel', SLIDES[0], SLIDES]]);
+  const r = await call(posts, {cookie, query: {brand: 'iowa-music-awards'}});
+  assert.deepEqual(r.body.posts.find(p => p.id === rows[0].id).media_urls, SLIDES);
+
+  // Editing the picture list: an http link or too many pictures blocks approval.
+  const ig = rows[1].id;
+  assert.equal((await updatePost(db, ig, 'edit', {mediaUrls: [SLIDES[0], 'http://insecure.example.com/x.jpg']})).status, 200);
+  assert.match((await updatePost(db, ig, 'approve', {})).error, /https link/);
+  const eleven = Array.from({length: 11}, (_, i) => `https://cdn.example.com/${i}.jpg`);
+  await updatePost(db, ig, 'edit', {mediaUrls: eleven});
+  assert.match((await updatePost(db, ig, 'approve', {})).error, /at most 10 pictures/);
+  await updatePost(db, ig, 'edit', {mediaUrls: SLIDES});
+  assert.equal((await updatePost(db, ig, 'approve', {})).post.status, 'approved');
+  for (const row of rows) await updatePost(db, row.id, 'cancel', {});
+});
+
+test('worker publishes an Instagram carousel and a Facebook multi-picture post', async () => {
+  const ig = await approvedPost('Instagram', SLIDES);
+  let f = fakeMeta();
+  await runWorker(db, {env: LIVE, fetch: f});
+  const items = f.calls.filter(c => c.path === 'ig456/media' && c.params.is_carousel_item === 'true');
+  assert.deepEqual(items.map(c => c.params.image_url), SLIDES);
+  const parent = f.calls.find(c => c.path === 'ig456/media' && c.params.media_type === 'CAROUSEL');
+  assert.equal(parent.params.children.split(',').length, 3);
+  assert.equal(parent.params.caption, 'Hello Iowa #T1');
+  assert.equal(f.calls.filter(c => c.path === 'ig456/media_publish').length, 1);
+  assert.equal((await statusOf(ig)).status, 'published');
+
+  const fb = await approvedPost('Facebook', SLIDES);
+  f = fakeMeta();
+  await runWorker(db, {env: LIVE, fetch: f});
+  const uploads = f.calls.filter(c => c.path === 'page123/photos');
+  assert.deepEqual(uploads.map(c => [c.params.url, c.params.published]), SLIDES.map(u => [u, 'false']), 'pictures uploaded unpublished, in order');
+  const feed = f.calls.find(c => c.path === 'page123/feed');
+  assert.equal(feed.params.message, 'Hello Iowa #T1');
+  assert.deepEqual([0, 1, 2].map(i => JSON.parse(feed.params[`attached_media[${i}]`]).media_fbid), ['upl_1', 'upl_2', 'upl_3']);
+  const s = await statusOf(fb);
+  assert.deepEqual([s.status, s.external_id], ['published', 'page_feed1']);
+});
+
+test('the Winner Spotlight list is a valid carousel draft', async () => {
+  const list = JSON.parse(readFileSync(new URL('../data/winner-spotlights.json', import.meta.url)));
+  assert.equal(list.brand, 'Iowa Music Awards');
+  const days = new Set(list.posts.map(p => p.date));
+  assert.equal(days.size, list.posts.length, 'one carousel per day');
+  for (const p of list.posts) {
+    assert.ok(p.mediaUrls.length >= 2 && p.mediaUrls.length <= 10, p.category);
+    for (const u of p.mediaUrls) {
+      assert.match(u, /^https:\/\/social\.t1entertainment\.com\/media\/winner-spotlights\/[A-Za-z0-9-]+\.jpg$/);
+      assert.ok(readFileSync(new URL('..' + new URL(u).pathname, import.meta.url)).length > 10000, u + ' exists');
+    }
+    const hashtags = p.caption.match(/(^|\s)#[\p{L}\p{N}_]+/gu) || [];
+    assert.equal(hashtags.length, 5, p.category + ' has 5 hashtags');
+    assert.ok(p.caption.length < 2200);
+  }
 });
 
 test('Meta refusals retry with backoff then fail; unknown outcomes need a check', async () => {

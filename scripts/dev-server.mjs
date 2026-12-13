@@ -26,7 +26,7 @@ if (process.argv.includes('--seed-accounts') && !databaseUrl()) {
     {id: 'p5', name: 'Iowa Summer Jam', access_token: 'fake', instagram_business_account: {id: 'i4', username: 'iowasummerjam'}},
     {id: 'p6', name: 'Big Bang Foundation', access_token: 'fake'}]);
 }
-const types = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css'};
+const types = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.css': 'text/css'};
 
 function vercelRes(res) {
   res.status = c => { res.statusCode = c; return res; };
