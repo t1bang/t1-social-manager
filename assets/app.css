@@ -177,14 +177,14 @@ main{padding:22px 24px 90px;max-width:1500px;width:100%}
 @media(max-width:1250px){.dash{grid-template-columns:1fr 1fr}.dash>.col-c{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:18px}.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
-  .side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #3a1418;background:#0c0c0e;z-index:20}
+  .side{position:sticky;top:0;height:calc(64px + env(safe-area-inset-top));box-sizing:border-box;flex-direction:row;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-right:0;border-bottom:1px solid #3a1418;background:#0c0c0e;z-index:20}
   .side .brandmark,.side .spacer,.side-label,.nav .soon,.side #signout{display:none}
   .nav{display:flex;flex:1;justify-content:space-around}
   .nav a{flex-direction:column;gap:3px;padding:6px 8px;font-size:11px;border-radius:10px}
   .nav a.active{background:transparent;color:var(--red);box-shadow:none}
-  .top{padding:10px 12px}
+  .top{padding:10px 12px;top:calc(64px + env(safe-area-inset-top))}
   .userchip small,.userchip .name{display:none}
-  main{padding:16px 12px 100px}
+  main{padding:16px 12px 40px}
   .dash,.dash>.col-c{grid-template-columns:1fr}
   .dash>.col-b{order:-1}
   .mobile-signout{min-height:34px;padding:6px 10px;font-size:12px;margin:0}
