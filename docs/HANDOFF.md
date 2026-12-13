@@ -77,3 +77,4 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - PR #8 (shared accounts, Big Bang Foundation) merged with owner approval and deployed.
 - Owner request: on phones the menu (Dashboard, Calendar, Create, Queue, Accounts) sits at the top, above the brand tiles, instead of a bottom tab bar. CSS only (`assets/app.css`, max-width 900px): sidebar becomes a sticky 64px top bar; brand bar sticks right under it. Desktop unchanged.
 - Tests: npm test passes; browser check at 390px (sticky positions verified after scrolling) and 1440px.
+- Merged PR #9 with owner approval; production deploy dpl_GLQm44xHJ99FLMShhQGdaLKxPTye (main af40208), READY; verified new phone CSS is served.
