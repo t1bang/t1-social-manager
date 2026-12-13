@@ -23,6 +23,7 @@ h3{font-size:1.05rem;margin:0 0 8px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #ff7884;outline-offset:2px}
 .muted{color:var(--muted);font-size:13px}
+.carousel-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.carousel-strip .muted{width:100%}.carousel-strip img{width:44px;height:55px;object-fit:cover;border-radius:4px;border:1px solid var(--line, #333);display:block}
 .bad{color:#ff8a8a}.ok{color:#8fe39a}
 
 /* ---------- controls ---------- */

@@ -12,6 +12,9 @@ Source of truth: `lib/migrations.mjs`. Postgres (Neon). Times stored UTC (`times
 - `brand_accounts(brand_id, platform, account_id)`, primary key (brand_id, platform): each brand has at most one account per platform, but one account can post for several brands (owner: @djtonedaboss posts for Tone Da Boss and DJ Tone Da Boss). Replaces `social_accounts.brand_id` (now unused).
 - Meta callback auto-maps Pages by exact brand name and Instagram accounts by the owner's handle list (`INSTAGRAM_BRANDS` in `api/meta/callback.js`). The owner can change ticks on the Accounts screen.
 
+## Carousels (migration 4)
+- `posts.media_urls` jsonb list of picture links (2–10) and `media_type = 'carousel'`; `media_url` keeps the first picture. Instagram publishes a CAROUSEL container; Facebook uploads pictures unpublished and makes one feed post with `attached_media`.
+
 ## Music (migration 2) — review of ChatGPT's proposal in docs/MUSIC_CAMPAIGNS.md
 Accepted, with these changes:
 1. `owner_id` dropped everywhere (one owner); `brand_id` used instead on albums, songs and media_assets.

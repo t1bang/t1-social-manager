@@ -78,6 +78,21 @@ $('#queueSave').addEventListener('click', async () => {
   } catch (err) { status.textContent = err.message; }
 });
 
+// ---------- Winner Spotlight carousels (data/winner-spotlights.json, pictures in /media/winner-spotlights/) ----------
+$('#spotlightsSave')?.addEventListener('click', async () => {
+  const line = $('#qStatusLine');
+  line.textContent = 'Adding Winner Spotlights…';
+  try {
+    const r = await fetch('/data/winner-spotlights.json', {cache: 'no-store'});
+    if (!r.ok) throw new Error('Could not load the Winner Spotlight list.');
+    const draft = await r.json();
+    const saved = await api('/api/posts', {method: 'POST', body: draft});
+    line.textContent = `${saved.created} Winner Spotlight drafts added${saved.skipped ? `, ${saved.skipped} were already there` : ''}. Review and approve them below.`;
+    await loadQueue();
+    line.textContent = `${saved.created} Winner Spotlight drafts added${saved.skipped ? `, ${saved.skipped} were already there` : ''}. Review and approve them below.`;
+  } catch (err) { line.textContent = err.message; }
+});
+
 // ---------- accounts ----------
 let brands = [];
 async function loadAccounts() {
@@ -134,15 +149,19 @@ async function act(post, action, fields) {
 function editor(post, row) {
   const p = centralParts(post.scheduled_at);
   const caption = el('textarea', {value: post.caption});
-  const media = el('input', {type: 'url', value: post.media_url, placeholder: 'https://… picture or video'});
+  const carousel = post.media_type === 'carousel';
+  const media = carousel
+    ? el('textarea', {value: (post.media_urls || []).join('\n'), rows: 4})
+    : el('input', {type: 'url', value: post.media_url, placeholder: 'https://… picture or video'});
   const date = el('input', {type: 'date', value: `${p.year}-${p.month}-${p.day}`});
   const time = el('input', {type: 'time', value: `${p.hour}:${p.minute}`});
   const fam = el('input', {type: 'checkbox', checked: post.contains_family});
   const save = el('button', {type: 'button', textContent: 'Save (back to draft)'});
-  save.addEventListener('click', () => act(post, 'edit', {caption: caption.value, mediaUrl: media.value, date: date.value, time: time.value, containsFamily: fam.checked}));
+  const mediaFields = () => carousel ? {mediaUrls: media.value.split(/\s+/).filter(Boolean)} : {mediaUrl: media.value};
+  save.addEventListener('click', () => act(post, 'edit', {caption: caption.value, ...mediaFields(), date: date.value, time: time.value, containsFamily: fam.checked}));
   const cancel = el('button', {type: 'button', textContent: 'Close'});
   cancel.addEventListener('click', () => loadQueue());
-  const cell = el('td', {colSpan: 5, className: 'row-edit'}, el('label', {}, 'Caption', caption), el('label', {}, 'Picture or video link', media),
+  const cell = el('td', {colSpan: 5, className: 'row-edit'}, el('label', {}, 'Caption', caption), el('label', {}, carousel ? 'Carousel picture links (one per line, in order)' : 'Picture or video link', media),
     el('div', {className: 'grid'}, el('label', {}, 'Date (Central)', date), el('label', {}, 'Time (Central)', time)),
     el('label', {}, fam, ' Shows family (never goes on Instagram)'), save, cancel);
   row.replaceChildren(cell);
@@ -161,7 +180,10 @@ function row(post) {
   const status = el('td', {}, el('span', {className: 'pill st-' + post.status, textContent: STATUS_LABEL[post.status] || post.status}));
   if (post.status === 'approved' && !post.account_ready) status.append(el('div', {className: 'muted', textContent: 'Waiting: no account connected for this brand'}));
   if (post.last_error) status.append(el('div', {className: 'bad', textContent: post.last_error}));
-  const media = /^https:\/\//.test(post.media_url) ? el('a', {href: post.media_url, target: '_blank', rel: 'noopener noreferrer', textContent: post.media_type === 'video' ? 'Video' : 'Picture'}) : el('span', {className: 'bad', textContent: post.media_url ? 'Media link must start with https://' : 'No media yet'});
+  const slides = post.media_type === 'carousel' ? (post.media_urls || []) : [];
+  const media = slides.length ? el('div', {className: 'carousel-strip'}, el('span', {className: 'muted', textContent: `Carousel · ${slides.length} pictures`}),
+      ...slides.map((u, i) => el('a', {href: u, target: '_blank', rel: 'noopener noreferrer', title: `Slide ${i + 1}`}, el('img', {src: u, alt: `Slide ${i + 1}`, loading: 'lazy'}))))
+    : /^https:\/\//.test(post.media_url) ? el('a', {href: post.media_url, target: '_blank', rel: 'noopener noreferrer', textContent: post.media_type === 'video' ? 'Video' : 'Picture'}) : el('span', {className: 'bad', textContent: post.media_url ? 'Media link must start with https://' : 'No media yet'});
   tr.append(el('td', {textContent: central.format(new Date(post.scheduled_at))}),
     el('td', {textContent: `${post.brand}\n${post.platform === 'instagram' ? 'Instagram' : 'Facebook'}\n${post.source?.category || ''}`}),
     el('td', {}, el('div', {textContent: post.caption.length > 220 ? post.caption.slice(0, 220) + '…' : post.caption}), media),
