@@ -72,3 +72,8 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - UI: Accounts screen uses brand checkboxes per account; planner brand list now includes DJ Tone Da Boss and Big Bang Foundation; brand tile renamed.
 - `scripts/dev-server.mjs --seed-accounts` adds fake accounts for local UI checks.
 - Tests: npm test 25/25 (new: shared-account publishing through @djtonedaboss for both brands with each brand's own Facebook Page token; conflict when a brand already has an account on that platform). Browser: Accounts screen desktop + 390px.
+
+## 2026-12-13 — Claude — Phone menu on top
+- PR #8 (shared accounts, Big Bang Foundation) merged with owner approval and deployed.
+- Owner request: on phones the menu (Dashboard, Calendar, Create, Queue, Accounts) sits at the top, above the brand tiles, instead of a bottom tab bar. CSS only (`assets/app.css`, max-width 900px): sidebar becomes a sticky 64px top bar; brand bar sticks right under it. Desktop unchanged.
+- Tests: npm test passes; browser check at 390px (sticky positions verified after scrolling) and 1440px.
