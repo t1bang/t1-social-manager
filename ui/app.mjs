@@ -99,13 +99,18 @@ async function loadAccounts() {
       item(st.livePosting, 'Live posting switched on (LIVE_POSTING=on)'));
     const body = $('#accBody');
     body.replaceChildren(...(r.accounts.length ? r.accounts.map(a => {
-      const sel = el('select', {}, el('option', {value: '', textContent: 'Not assigned'}), ...brands.map(b => el('option', {value: b.id, textContent: b.name})));
-      sel.value = a.brand_id || '';
-      sel.addEventListener('change', async () => {
-        try { await api('/api/accounts', {method: 'PATCH', body: {id: a.id, brandId: sel.value || null}}); $('#accStatus').textContent = 'Saved.'; loadQueue(); }
-        catch (err) { $('#accStatus').textContent = err.message; sel.value = a.brand_id || ''; }
-      });
-      return el('tr', {}, el('td', {textContent: a.platform === 'instagram' ? 'Instagram' : 'Facebook'}), el('td', {textContent: a.username ? `@${a.username} (${a.name})` : a.name}), el('td', {}, sel));
+      const boxes = el('div', {className: 'brand-checks'});
+      const save = async () => {
+        const brandIds = [...boxes.querySelectorAll('input:checked')].map(i => i.value);
+        try { await api('/api/accounts', {method: 'PATCH', body: {id: a.id, brandIds}}); $('#accStatus').textContent = 'Saved.'; a.brand_ids = brandIds; loadQueue(); }
+        catch (err) { $('#accStatus').textContent = err.message; boxes.querySelectorAll('input').forEach(i => { i.checked = a.brand_ids.includes(i.value); }); }
+      };
+      for (const b of brands) {
+        const box = el('input', {type: 'checkbox', value: b.id, checked: a.brand_ids.includes(b.id)});
+        box.addEventListener('change', save);
+        boxes.append(el('label', {className: 'check'}, box, ' ' + b.name));
+      }
+      return el('tr', {}, el('td', {textContent: a.platform === 'instagram' ? 'Instagram' : 'Facebook'}), el('td', {textContent: a.username ? `@${a.username} (${a.name})` : a.name}), el('td', {}, boxes));
     }) : [el('tr', {}, el('td', {colSpan: 3, textContent: 'No accounts connected yet.'}))]));
   } catch (err) { $('#accStatus').textContent = err.message; }
 }

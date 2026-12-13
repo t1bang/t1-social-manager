@@ -65,3 +65,10 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 ## 2026-12-12 — Claude — Account map from owner
 - Added "Account map" to docs/PROJECT_SPEC.md: which Facebook Pages, Instagram, TikTok, Threads, X and YouTube accounts the app must post to, and what each platform allows. Personal Facebook profile can't be automated. TikTok and YouTube need app audits before posts are public; X needs paid API billing.
 - Pending code (Claude): rename brand "Big Bang" to "Big Bang Foundation"; widen `social_accounts.platform` / `posts.platform` for tiktok, threads, x, youtube when those integrations start; let one account serve more than one brand if the owner says @djtonedaboss covers both Tone Da Boss and DJ Tone Da Boss.
+
+## 2026-12-12 — Claude — Shared accounts across brands
+- Branch `claude/shared-accounts`. Owner: @djtonedaboss posts music as Tone Da Boss (artist) and DJ flyers/dates as DJ Tone Da Boss.
+- Migration 3: `brand_accounts` table (one account → many brands; one account per brand per platform); "Big Bang" → "Big Bang Foundation". Worker, queue, accounts API and Meta callback use it. Callback auto-maps the owner's four Instagram handles.
+- UI: Accounts screen uses brand checkboxes per account; planner brand list now includes DJ Tone Da Boss and Big Bang Foundation; brand tile renamed.
+- `scripts/dev-server.mjs --seed-accounts` adds fake accounts for local UI checks.
+- Tests: npm test 25/25 (new: shared-account publishing through @djtonedaboss for both brands with each brand's own Facebook Page token; conflict when a brand already has an account on that platform). Browser: Accounts screen desktop + 390px.

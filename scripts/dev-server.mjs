@@ -13,6 +13,19 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.argv[2]) || 3000;
 const asVercel = process.argv.includes('--as-vercel-app');
 if (!databaseUrl()) useDatabase(pgliteAdapter(new PGlite()));
+// --seed-accounts: adds fake Pages/Instagram accounts (fake tokens) so the Accounts screen can be tried locally.
+if (process.argv.includes('--seed-accounts') && !databaseUrl()) {
+  process.env.TOKEN_KEY ||= Buffer.alloc(32, 7).toString('base64');
+  const {getDb} = await import('../lib/db.mjs');
+  const {saveAccounts} = await import('../api/meta/callback.js');
+  await saveAccounts(await getDb(), [
+    {id: 'p1', name: 'Tone Da Boss', access_token: 'fake', instagram_business_account: {id: 'i1', username: 'djtonedaboss'}},
+    {id: 'p2', name: 'DJ Tone Da Boss', access_token: 'fake'},
+    {id: 'p3', name: 'T1 Entertainment', access_token: 'fake', instagram_business_account: {id: 'i2', username: 't1entertainment'}},
+    {id: 'p4', name: 'Iowa Music Awards', access_token: 'fake', instagram_business_account: {id: 'i3', username: 'iowamusicawards'}},
+    {id: 'p5', name: 'Iowa Summer Jam', access_token: 'fake', instagram_business_account: {id: 'i4', username: 'iowasummerjam'}},
+    {id: 'p6', name: 'Big Bang Foundation', access_token: 'fake'}]);
+}
 const types = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css'};
 
 function vercelRes(res) {

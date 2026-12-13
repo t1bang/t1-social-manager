@@ -42,10 +42,12 @@ table{width:100%;border-collapse:collapse}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--panel2)}
 td,th{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}
 td textarea{min-height:200px;min-width:240px;font-size:14px}
-td input{min-width:200px}
+td input:not([type=checkbox]){min-width:200px}
+#accounts td:first-child,#accounts th:first-child{white-space:nowrap;width:1%}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#33333a}
 .st-approved,.st-published{background:#1d5a2c}.st-failed,.st-needs_check{background:#7a1520}.st-processing,.st-publishing{background:#6b5314}.st-canceled{background:#3a3a40;color:#aaa}
 .row-actions button{min-height:34px;padding:6px 11px;font-size:13px}
+.brand-checks{display:flex;flex-wrap:wrap;gap:4px 14px}.brand-checks .check{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:0}
 .checklist{list-style:none;padding:0;margin:0 0 12px;line-height:2}
 
 /* ---------- sign-in ---------- */
