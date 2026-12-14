@@ -87,9 +87,9 @@ $('#spotlightsSave')?.addEventListener('click', async () => {
     if (!r.ok) throw new Error('Could not load the Winner Spotlight list.');
     const draft = await r.json();
     const saved = await api('/api/posts', {method: 'POST', body: draft});
-    line.textContent = `${saved.created} Winner Spotlight drafts added${saved.skipped ? `, ${saved.skipped} were already there` : ''}. Review and approve them below.`;
+    const msg = `Winner Spotlights: ${saved.created} added, ${saved.updated || 0} updated (back to draft)${saved.skipped ? `, ${saved.skipped} unchanged` : ''}. Review and approve them below.`;
     await loadQueue();
-    line.textContent = `${saved.created} Winner Spotlight drafts added${saved.skipped ? `, ${saved.skipped} were already there` : ''}. Review and approve them below.`;
+    line.textContent = msg;
   } catch (err) { line.textContent = err.message; }
 });
 
@@ -156,15 +156,38 @@ function editor(post, row) {
   const date = el('input', {type: 'date', value: `${p.year}-${p.month}-${p.day}`});
   const time = el('input', {type: 'time', value: `${p.hour}:${p.minute}`});
   const fam = el('input', {type: 'checkbox', checked: post.contains_family});
+  const people = el('textarea', {rows: 2, placeholder: 'Entre Luché | el_officialmusic | 1234567890',
+    value: (post.people || []).map(x => [x.name, x.instagram, x.facebookPageId].join(' | ')).join('\n')});
+  const peopleList = () => people.value.split('\n').map(l => l.split('|').map(v => v.trim())).filter(v => v[0] || v[1])
+    .map(([name, instagram, facebookPageId]) => ({name, instagram, facebookPageId, collaborator: true}));
   const save = el('button', {type: 'button', textContent: 'Save (back to draft)'});
   const mediaFields = () => carousel ? {mediaUrls: media.value.split(/\s+/).filter(Boolean)} : {mediaUrl: media.value};
-  save.addEventListener('click', () => act(post, 'edit', {caption: caption.value, ...mediaFields(), date: date.value, time: time.value, containsFamily: fam.checked}));
+  save.addEventListener('click', () => act(post, 'edit', {caption: caption.value, ...mediaFields(), people: peopleList(), date: date.value, time: time.value, containsFamily: fam.checked}));
   const cancel = el('button', {type: 'button', textContent: 'Close'});
   cancel.addEventListener('click', () => loadQueue());
   const cell = el('td', {colSpan: 5, className: 'row-edit'}, el('label', {}, 'Caption', caption), el('label', {}, carousel ? 'Carousel picture links (one per line, in order)' : 'Picture or video link', media),
+    el('label', {}, 'Artists to tag and invite as collaborators — one per line: Name | Instagram username | Facebook Page ID (optional)', people),
     el('div', {className: 'grid'}, el('label', {}, 'Date (Central)', date), el('label', {}, 'Time (Central)', time)),
     el('label', {}, fam, ' Shows family (never goes on Instagram)'), save, cancel);
   row.replaceChildren(cell);
+}
+
+function peopleLine(post) {
+  const people = post.people || [];
+  if (!people.length) return null;
+  const text = post.platform === 'instagram'
+    ? 'Collab invite + tag: ' + people.map(p => p.instagram ? '@' + p.instagram : `${p.name} (no Instagram username yet)`).join(', ')
+    : 'Mentions: ' + people.map(p => p.facebookPageId ? `${p.name} (Page linked)` : `${p.name} (name only — add their Facebook Page ID to link it)`).join(', ');
+  return el('div', {className: 'muted', textContent: text});
+}
+
+function songLine(post) {
+  const song = post.source?.song;
+  if (!song?.work) return null;
+  const text = post.platform === 'instagram' && post.media_type !== 'video'
+    ? `Song: “${song.work}” by ${song.name}. Instagram's API can't add music to pictures or carousels; to have it play, post this one from the Instagram app and pick their sound.`
+    : `Song: “${song.work}” by ${song.name}.`;
+  return el('div', {className: 'muted', textContent: text});
 }
 
 function row(post) {
@@ -186,7 +209,7 @@ function row(post) {
     : /^https:\/\//.test(post.media_url) ? el('a', {href: post.media_url, target: '_blank', rel: 'noopener noreferrer', textContent: post.media_type === 'video' ? 'Video' : 'Picture'}) : el('span', {className: 'bad', textContent: post.media_url ? 'Media link must start with https://' : 'No media yet'});
   tr.append(el('td', {textContent: central.format(new Date(post.scheduled_at))}),
     el('td', {textContent: `${post.brand}\n${post.platform === 'instagram' ? 'Instagram' : 'Facebook'}\n${post.source?.category || ''}`}),
-    el('td', {}, el('div', {textContent: post.caption.length > 220 ? post.caption.slice(0, 220) + '…' : post.caption}), media),
+    el('td', {}, el('div', {textContent: post.caption.length > 220 ? post.caption.slice(0, 220) + '…' : post.caption}), media, peopleLine(post), songLine(post)),
     status, el('td', {className: 'row-actions'}, ...actions));
   return tr;
 }

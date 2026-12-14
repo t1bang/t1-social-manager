@@ -21,6 +21,9 @@ Source of truth: `lib/migrations.mjs`. Postgres (Neon). Times stored UTC (`times
 - Send to queue: creates Facebook/Instagram drafts through `createPosts` (source.idea = idea id, source.group = list name); other platforms are reported as manual. Idea status becomes `queued`.
 - Migration 6 seeds the owner's Dec 14 ideas (Alphanumeric Flow, POP STAR rollout, Victory Lap) with fixed ids.
 
+## People on a post (migration 7)
+- `posts.people` jsonb list of {name, instagram, facebookPageId, collaborator}. Instagram gets collaborators (max 3) and user tags on the cover slide; Facebook gets Page mentions (`@[id]`) or the plain name. Songs for picture posts live in `source.song` (display only; Instagram can't attach music to pictures).
+
 ## Music (migration 2) — review of ChatGPT's proposal in docs/MUSIC_CAMPAIGNS.md
 Accepted, with these changes:
 1. `owner_id` dropped everywhere (one owner); `brand_id` used instead on albums, songs and media_assets.
