@@ -27,7 +27,7 @@ const db = await freshDb();
 test('migrations run once and seed the brands', async () => {
   await migrate(db);
   const v = await db.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.deepEqual(v.map(r => r.version), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(v.map(r => r.version), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal((await db.query(`SELECT name FROM brands WHERE id = 'big-bang'`))[0].name, 'Big Bang Foundation');
   const b = await db.query('SELECT id FROM brands ORDER BY id');
   assert.ok(b.some(r => r.id === 'iowa-music-awards'));
@@ -149,12 +149,12 @@ function fakeMeta(behaviour = {}) {
   return f;
 }
 
-async function approvedPost(platform, mediaUrl, minutesAgo = 5) {
+async function approvedPost(platform, mediaUrl, minutesAgo = 5, people = [], caption = 'Hello Iowa #T1') {
   const at = new Date(Date.now() - minutesAgo * 60000);
   const central = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(at);
   const v = Object.fromEntries(central.map(p => [p.type, p.value]));
   const media = Array.isArray(mediaUrl) ? {mediaUrls: mediaUrl} : {mediaUrl};
-  await createPosts(db, {brand: 'T1 Entertainment', platforms: [platform], posts: [{category: 'Test ' + Math.random(), caption: 'Hello Iowa #T1', ...media, date: `${v.year}-${v.month}-${v.day}`, time: `${v.hour}:${v.minute}`}]});
+  await createPosts(db, {brand: 'T1 Entertainment', platforms: [platform], posts: [{category: 'Test ' + Math.random(), caption, people, ...media, date: `${v.year}-${v.month}-${v.day}`, time: `${v.hour}:${v.minute}`}]});
   const [p] = await db.query(`SELECT id FROM posts WHERE brand_id = 't1-entertainment' AND status = 'draft' ORDER BY created_at DESC LIMIT 1`);
   const u = await updatePost(db, p.id, 'approve', {});
   assert.equal(u.post?.status, 'approved', JSON.stringify(u));
@@ -246,8 +246,8 @@ test('carousel drafts keep their pictures in order and are checked before approv
   const day = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
   const draft = {brand: 'Iowa Music Awards', platforms: ['Instagram', 'Facebook'],
     posts: [{category: 'Winner Spotlight: Test', caption: 'Congrats #IowaMusicAwards', mediaUrls: SLIDES, date: day, time: '12:00'}]};
-  assert.deepEqual(await createPosts(db, draft), {created: 2, skipped: 0});
-  assert.deepEqual(await createPosts(db, draft), {created: 0, skipped: 2}, 'saving twice adds nothing');
+  assert.deepEqual(await createPosts(db, draft), {created: 2, updated: 0, skipped: 0});
+  assert.deepEqual(await createPosts(db, draft), {created: 0, updated: 0, skipped: 2}, 'saving twice adds nothing');
   const rows = await db.query(`SELECT id, platform, media_type, media_url, media_urls FROM posts WHERE source->>'category' = 'Winner Spotlight: Test' ORDER BY platform`);
   assert.deepEqual(rows.map(r => [r.platform, r.media_type, r.media_url, r.media_urls]),
     [['facebook', 'carousel', SLIDES[0], SLIDES], ['instagram', 'carousel', SLIDES[0], SLIDES]]);
@@ -290,6 +290,53 @@ test('worker publishes an Instagram carousel and a Facebook multi-picture post',
   assert.deepEqual([s.status, s.external_id], ['published', 'page_feed1']);
 });
 
+test('collaborators and tags go to Instagram; Facebook gets Page mentions or names', async () => {
+  const people = [{name: 'Entre Luché', instagram: '@EL_officialmusic', collaborator: true}, {name: 'Klazik', instagram: 'klazified', facebookPageId: '1234567890'},
+    {name: 'Bad', instagram: 'not a handle!'}];
+  const ig = await approvedPost('Instagram', SLIDES, 5, people);
+  let f = fakeMeta();
+  await runWorker(db, {env: LIVE, fetch: f});
+  const items = f.calls.filter(c => c.path === 'ig456/media' && c.params.is_carousel_item === 'true');
+  assert.deepEqual(JSON.parse(items[0].params.user_tags).map(t => t.username), ['el_officialmusic', 'klazified'], 'tags on the cover slide only, bad handle dropped');
+  assert.equal(items[1].params.user_tags, undefined);
+  const parent = f.calls.find(c => c.params.media_type === 'CAROUSEL');
+  assert.deepEqual(JSON.parse(parent.params.collaborators), ['el_officialmusic', 'klazified']);
+  assert.equal((await statusOf(ig)).status, 'published');
+
+  const fb = await approvedPost('Facebook', 'https://cdn.example.com/a.jpg', 5, people, 'Big night for @el_officialmusic and @klazified! #IMA');
+  f = fakeMeta();
+  await runWorker(db, {env: LIVE, fetch: f});
+  assert.equal(f.calls.find(c => c.path === 'page123/photos').params.caption, 'Big night for Entre Luché and @[1234567890]! #IMA');
+  assert.equal((await statusOf(fb)).status, 'published');
+});
+
+test('if Instagram refuses a collaborator, the post goes out without them and says so', async () => {
+  const id = await approvedPost('Instagram', 'https://cdn.example.com/a.jpg', 5, [{name: 'Typo', instagram: 'no_such_user_123'}]);
+  const f = fakeMeta({'ig456/media': (params, reply) => params.collaborators
+    ? reply(400, {error: {message: 'Invalid collaborator username', code: 100}}) : reply(200, {id: 'container_ok'})});
+  await runWorker(db, {env: LIVE, fetch: f});
+  const s = await statusOf(id);
+  assert.equal(s.status, 'published');
+  assert.match(s.last_error, /Posted without collaborators\/tags/);
+});
+
+test('refreshing the Winner Spotlights updates drafts instead of adding copies', async () => {
+  const day = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const one = caption => ({brand: 'Iowa Music Awards', platforms: ['Instagram'], refresh: true,
+    posts: [{category: 'Winner Spotlight: Refresh test', caption, mediaUrls: SLIDES, date: day, time: '12:00',
+      people: [{name: 'Entre Luché', instagram: 'el_officialmusic'}], song: {work: 'Work', name: 'Entre Luché'}}]});
+  assert.equal((await createPosts(db, one('First #IMA'))).created, 1);
+  const [p] = await db.query(`SELECT id FROM posts WHERE source->>'category' = 'Winner Spotlight: Refresh test'`);
+  assert.equal((await updatePost(db, p.id, 'approve', {})).post.status, 'approved');
+  assert.deepEqual(await createPosts(db, one('Second #IMA')), {created: 0, updated: 1, skipped: 0});
+  const rows = await db.query(`SELECT caption, status, people, source FROM posts WHERE source->>'category' = 'Winner Spotlight: Refresh test'`);
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].caption, rows[0].status], ['Second #IMA', 'draft'], 'changed posts go back to draft for approval');
+  assert.equal(rows[0].people[0].instagram, 'el_officialmusic');
+  assert.equal(rows[0].source.song.work, 'Work');
+  await updatePost(db, p.id, 'cancel', {});
+});
+
 test('the Winner Spotlight list is a valid carousel draft', async () => {
   const list = JSON.parse(readFileSync(new URL('../data/winner-spotlights.json', import.meta.url)));
   assert.equal(list.brand, 'Iowa Music Awards');
@@ -304,7 +351,9 @@ test('the Winner Spotlight list is a valid carousel draft', async () => {
     const hashtags = p.caption.match(/(^|\s)#[\p{L}\p{N}_]+/gu) || [];
     assert.equal(hashtags.length, 5, p.category + ' has 5 hashtags');
     assert.ok(p.caption.length < 2200);
+    assert.equal(p.people.length, 1, p.category + ' names the artist');
   }
+  assert.equal(list.refresh, true);
 });
 
 test('Meta refusals retry with backoff then fail; unknown outcomes need a check', async () => {
