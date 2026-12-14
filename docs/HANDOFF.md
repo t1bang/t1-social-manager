@@ -88,3 +88,12 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Tests: npm test 28/28 (new: carousel drafts and approval checks, Instagram carousel and Facebook multi-picture publishing with the fake Meta API, Winner Spotlight list validity). Browser: local dev server at 1440px and 390px — button adds 48 drafts once (second click adds 0), thumbnails and editor work, no console errors.
 - Not tested live: no Meta app yet, so no real carousel has been published. Nothing posts until the owner approves, Meta is connected and LIVE_POSTING=on.
 - Next: owner taps "Add IMA Winner Spotlights" on the Queue screen and approves; first live carousel should be watched as the end-to-end test.
+
+## 2026-12-14 — Claude — Ideas board
+- Branch `claude/ideas`. Owner asked for an ideas list he can sort into lists, give a date, and turn into posts.
+- Migration 5 `ideas` table; migration 6 seeds his Dec 14 ideas: Alphanumeric Flow full video (today 6 PM, all platforms, tag @dstreetmc); POP STAR rollout (upload + release date task, teaser photos with Azonte, video snippet + artwork with release date, Story Time clip with Azonte); Victory Lap (new lyric video — tag Stevie Stone for the remix; Kansas City throwback same day as the lyric video).
+- `lib/ideas.mjs`, `api/ideas.js` (GET/POST/PATCH/DELETE, `{action:'to_queue'}`), `ui/ideas.mjs`, new Ideas view + sidebar/phone menu item, dashboard "Ideas coming up" panel, dated ideas shown dashed on the calendar.
+- Platforms TikTok/YouTube/X/Threads can be chosen on ideas but are reported as "post by hand" until those integrations exist.
+- Tests: npm test 34/34 (new tests/ideas.test.mjs). Browser: local dev server 1440px and 390px — add, edit date, send to queue (2 drafts + manual list), queue refreshes, calendar shows idea, no console errors.
+- Open owner inputs: POP STAR release date; Instagram handles for Azonte and Stevie Stone; Victory Lap lyric video date.
+- ChatGPT: the planned Music tab can link songs to these idea lists later; no change needed now.

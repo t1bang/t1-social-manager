@@ -45,6 +45,14 @@ const ICON = {
 };
 
 let posts = [];
+let ideas = [];
+const openIdeas = () => ideas.filter(i => i.status === 'idea' && (!brand || i.brand_id === brand));
+function ideaDays() {
+  const m = new Map();
+  for (const i of openIdeas()) if (i.effective_date) (m.get(i.effective_date) || m.set(i.effective_date, []).get(i.effective_date)).push(i);
+  return m;
+}
+const ideaItem = i => { const li = el('li', {}, el('div', {className: 'thumb', textContent: '💡', style: 'background:#2a0c10'}), el('div', {className: 'meta'}, el('b', {textContent: i.title}), el('small', {textContent: (i.list_name || 'Unsorted') + (i.kind === 'task' ? ' · task' : '')})), el('div', {className: 'when'}, el('div', {textContent: i.effective_date ? fmtDay(i.effective_date + 'T18:00:00Z') : 'No date'}), i.effective_time ? el('div', {textContent: new Date('2000-01-01T' + i.effective_time + ':00').toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}) : null, el('span', {className: 'pill st-draft', textContent: 'Idea'}))); li.style.cursor = 'pointer'; li.addEventListener('click', () => { location.hash = '#ideas'; }); return li; };
 let brand = '';
 let calMonth = null; // [year, monthIndex]
 let selDay = null;
@@ -52,7 +60,7 @@ let selDay = null;
 const visible = () => posts.filter(p => !brand || p.brand_id === brand);
 
 // ---------- views ----------
-const VIEWS = ['dashboard', 'calendar', 'create', 'queue', 'accounts'];
+const VIEWS = ['dashboard', 'calendar', 'create', 'ideas', 'queue', 'accounts'];
 function route() {
   let v = location.hash.slice(1) || 'dashboard';
   if (v === 'planner') v = 'create';
@@ -89,6 +97,7 @@ async function load() {
 let timer;
 document.addEventListener('t1:changed', () => { clearTimeout(timer); timer = setTimeout(load, 300); });
 document.addEventListener('t1:signedin', () => { route(); load(); });
+document.addEventListener('t1:ideas', e => { ideas = e.detail || []; render(); });
 
 // ---------- pieces ----------
 const brandDot = id => el('i', {className: 'bdot', style: `background:${BRANDS[id]?.color || '#888'}`});
@@ -214,14 +223,17 @@ function renderCalendar() {
   if (!selDay) selDay = t;
   $('#calTitle').textContent = monthName(y, m);
   const days = byDay(visible());
+  const idays = ideaDays();
   const cells = monthCells(y, m);
   const grid = $('#bigCal');
   grid.replaceChildren(...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => el('div', {className: 'dow', textContent: d})), ...cells.map(c => {
     const ps = (days.get(c.key) || []).sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+    const ids = idays.get(c.key) || [];
     const cell = el('div', {className: ['cell', c.other ? 'other' : '', c.key === t ? 'today' : '', c.key === selDay ? 'sel' : ''].join(' '), tabIndex: 0, role: 'button', ariaLabel: `${c.key}, ${ps.length} posts`},
       el('div', {className: 'num', textContent: c.key === IMA_SHOW ? `${c.day} · IMA 🏆` : String(c.day)}),
       ...ps.slice(0, 3).map(p => el('span', {className: 'ev', style: `border-left-color:${BRANDS[p.brand_id]?.color}`, textContent: `${fmtTime(p.scheduled_at)} ${p.platform === 'instagram' ? 'IG' : 'FB'} ${p.source?.category || ''}`})),
-      ps.length > 3 ? el('div', {className: 'more', textContent: `+${ps.length - 3} more`}) : null);
+      ...ids.slice(0, 2).map(i => el('span', {className: 'ev idea-ev', style: `border-left-color:${BRANDS[i.brand_id]?.color || '#888'}`, textContent: `💡 ${i.title}`})),
+      ps.length > 3 || ids.length > 2 ? el('div', {className: 'more', textContent: `+${Math.max(0, ps.length - 3) + Math.max(0, ids.length - 2)} more`}) : null);
     const pick = () => { selDay = c.key; renderCalendar(); };
     cell.addEventListener('click', pick);
     cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
@@ -229,16 +241,26 @@ function renderCalendar() {
   }));
   const ps = (days.get(selDay) || []).sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
   $('#dayTitle').textContent = fmtDay(selDay + 'T18:00:00Z');
-  $('#dayPosts').replaceChildren(...(ps.length ? ps.map(p => postItem(p)) : [empty('No posts this day.')]));
+  const di = idays.get(selDay) || [];
+  $('#dayPosts').replaceChildren(...(ps.length || di.length ? [...ps.map(p => postItem(p)), ...di.map(ideaItem)] : [empty('No posts or ideas this day.')]));
 }
 $('#calPrev').addEventListener('click', () => { let [y, m] = calMonth; m--; if (m < 0) { m = 11; y--; } calMonth = [y, m]; renderCalendar(); });
 $('#calNext').addEventListener('click', () => { let [y, m] = calMonth; m++; if (m > 11) { m = 0; y++; } calMonth = [y, m]; renderCalendar(); });
 $('#calToday').addEventListener('click', () => { calMonth = null; selDay = todayYmd(); renderCalendar(); });
 
+function renderIdeas() {
+  const open = openIdeas();
+  const t = todayYmd();
+  const dated = open.filter(i => i.effective_date && i.effective_date >= t).sort((a, b) => (a.effective_date + (a.effective_time || '')).localeCompare(b.effective_date + (b.effective_time || '')));
+  const undated = open.filter(i => !i.effective_date).length;
+  $('#ideasSoon').replaceChildren(...(dated.length ? dated.slice(0, 5).map(ideaItem) : [empty('No dated ideas coming up.')]));
+  $('#ideasUndated').textContent = undated ? `${undated} idea${undated === 1 ? '' : 's'} still need a date.` : '';
+}
+
 function render() {
   const list = visible();
   $('#dashSub').textContent = brand ? `Showing ${BRANDS[brand]?.name}.` : 'Plan, approve and publish across all your brands.';
-  renderStats(list); renderCountdown(); renderMiniCal(list); renderWeek(); renderLists(list); renderSetup(); renderCalendar();
+  renderStats(list); renderCountdown(); renderMiniCal(list); renderWeek(); renderLists(list); renderSetup(); renderIdeas(); renderCalendar();
 }
 
 legend($('#legend')); legend($('#legend2'));
