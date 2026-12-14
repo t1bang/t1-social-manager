@@ -15,6 +15,12 @@ Source of truth: `lib/migrations.mjs`. Postgres (Neon). Times stored UTC (`times
 ## Carousels (migration 4)
 - `posts.media_urls` jsonb list of picture links (2–10) and `media_type = 'carousel'`; `media_url` keeps the first picture. Instagram publishes a CAROUSEL container; Facebook uploads pictures unpublished and makes one feed post with `attached_media`.
 
+## Ideas board (migrations 5–6)
+- `ideas(title, notes, list_name, brand_id, kind post|task, platforms text[] of facebook/instagram/tiktok/youtube/x/threads, due_date, due_time, same_day_as → ideas, caption, tags, media_urls, status idea|queued|done|dropped, sort_order)`.
+- "Same day as": an idea can follow another idea's date (one level only; the target must have its own date). Effective date/time is computed in `lib/ideas.mjs`.
+- Send to queue: creates Facebook/Instagram drafts through `createPosts` (source.idea = idea id, source.group = list name); other platforms are reported as manual. Idea status becomes `queued`.
+- Migration 6 seeds the owner's Dec 14 ideas (Alphanumeric Flow, POP STAR rollout, Victory Lap) with fixed ids.
+
 ## Music (migration 2) — review of ChatGPT's proposal in docs/MUSIC_CAMPAIGNS.md
 Accepted, with these changes:
 1. `owner_id` dropped everywhere (one owner); `brand_id` used instead on albums, songs and media_assets.

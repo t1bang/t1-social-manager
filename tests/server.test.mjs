@@ -27,7 +27,7 @@ const db = await freshDb();
 test('migrations run once and seed the brands', async () => {
   await migrate(db);
   const v = await db.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.deepEqual(v.map(r => r.version), [1, 2, 3, 4]);
+  assert.deepEqual(v.map(r => r.version), [1, 2, 3, 4, 5, 6]);
   assert.equal((await db.query(`SELECT name FROM brands WHERE id = 'big-bang'`))[0].name, 'Big Bang Foundation');
   const b = await db.query('SELECT id FROM brands ORDER BY id');
   assert.ok(b.some(r => r.id === 'iowa-music-awards'));

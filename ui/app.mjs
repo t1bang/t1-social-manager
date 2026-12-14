@@ -204,6 +204,7 @@ async function loadQueue() {
   } catch (err) { $('#qStatusLine').textContent = err.message; }
 }
 $('#qBrand').addEventListener('change', loadQueue);
+document.addEventListener('t1:queue-stale', () => loadQueue());
 $('#qStatus').addEventListener('change', loadQueue);
 $('#qRefresh').addEventListener('click', () => { loadAccounts(); loadQueue(); });
 $('#qApproveAll').addEventListener('click', async () => {
