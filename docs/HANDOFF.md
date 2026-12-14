@@ -97,3 +97,4 @@ Added docs/MUSIC_CAMPAIGNS.md with King Chalmers rollout, reusable song checklis
 - Tests: npm test 34/34 (new tests/ideas.test.mjs). Browser: local dev server 1440px and 390px — add, edit date, send to queue (2 drafts + manual list), queue refreshes, calendar shows idea, no console errors.
 - Open owner inputs: POP STAR release date; Instagram handles for Azonte and Stevie Stone; Victory Lap lyric video date.
 - ChatGPT: the planned Music tab can link songs to these idea lists later; no change needed now.
+- Merged PR #12 with owner approval; production deploy dpl_CWVPksZtqiGpxhXg1kG7GHvpC7CU (main e843c1c), READY; verified ideas UI served and /api/ideas answers (sign-in required, migrations 5–6 applied without error). Owner is considering a Christmas (Dec 25) release for POP STAR; plan being made in a separate chat.
