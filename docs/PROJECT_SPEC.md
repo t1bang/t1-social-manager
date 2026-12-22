@@ -36,3 +36,6 @@ Owner sign-in, Postgres database, post queue with owner approval, publisher work
 
 Brand "Big Bang" renamed to "Big Bang Foundation" (migration 3).
 
+
+## Assistant connectors (2026-12-22)
+One-time authorization per AI client; no recurring browser sign-ins or shared owner password. First stage: draft-only scoped bearer-key MCP connector (see docs/ASSISTANT_CONNECTORS.md); OAuth and client compatibility require follow-up verification. Preserve owner approval, private media restrictions, queue deduplication and publishing gates. Keep credentials out of chats and the public repository.
