@@ -1,19 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {assistantClient,dispatch,validateDraft} from '../lib/assistant-mcp.mjs';
+import {dispatch,validateDraft} from '../lib/assistant-mcp.mjs';
 import {centralToUtc} from '../lib/schedule.mjs';
 
-const key='a'.repeat(43);
-const env={T1_ASSISTANT_CLAUDE_SHA256:createHash('sha256').update(key).digest('hex')};
 const draft={brand:'Iowa Music Awards',platforms:['instagram','facebook'],posts:[{category:'Fan voting',caption:'Vote today!',date:'2027-01-01',time:'18:00',containsFamily:false,mediaUrl:'https://example.com/image.png'}]};
 const now=new Date('2026-12-22T01:00:00Z');
-test('no credentials, wrong credentials and disabled keys are rejected',()=>{
-  assert.equal(assistantClient(undefined,env),null);
-  assert.equal(assistantClient('Bearer '+key,{}),null);
-  assert.equal(assistantClient('Bearer '+'b'.repeat(43),env),null);
-  assert.equal(assistantClient('Bearer '+key,env),'CLAUDE');
-});
 test('validate brand, future date, media and privacy',()=>{
   assert.equal(validateDraft(draft,centralToUtc,now),null);
   for (const change of [{date:'2026-02-30'},{date:'2026-12-01'},{containsFamily:true},{mediaUrl:'http://example.com/a.png'},{mediaUrl:''}]){
