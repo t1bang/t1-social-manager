@@ -98,6 +98,7 @@ let brands = [];
 async function loadAccounts() {
   try {
     const r = await api('/api/accounts');
+    loadAssistantKeys();
     brands = r.brands;
     const qb = $('#qBrand'), keep = qb.value;
     qb.replaceChildren(el('option', {value: '', textContent: 'All brands'}), ...brands.map(b => el('option', {value: b.id, textContent: b.name})));
@@ -245,3 +246,37 @@ $('#qApproveAll').addEventListener('click', async () => {
 
 // ---------- start ----------
 api('/api/auth/session').then(s => s.signedIn ? showApp(s) : showAuth(s)).catch(() => showAuth({database: false}));
+
+
+// Owner-only, one-time assistant connection keys. Never written to localStorage or logs.
+const assistantPath='/api/accounts?assistantKeys=1';
+function clearAssistantKey(){const field=$('#assistantKey');if(field)field.value='';const panel=$('#assistantReveal');if(panel)panel.hidden=true;}
+$('#assistantHide')?.addEventListener('click',clearAssistantKey);
+window.addEventListener('pagehide',clearAssistantKey);
+$('#assistantCopy')?.addEventListener('click',async()=>{
+  try {await navigator.clipboard.writeText($('#assistantKey').value);$('#assistantStatus').textContent='Copied. Paste in secure connector settings.';}
+  catch {$('#assistantStatus').textContent='Copy failed. Generate a fresh key or try copying again.';}
+});
+function renderAssistantKeys(keys){
+  const holder=$('#assistantRows');if(!holder)return;
+  holder.replaceChildren(...keys.map(k=>{
+    const issue=el('button',{type:'button',textContent:k.active?'Rotate key':'Generate key'});
+    const revoke=el('button',{type:'button',textContent:'Revoke',disabled:!k.active});
+    const change=async action=>{
+      if((action==='revoke'||k.active)&&!confirm(action==='revoke'?'Disconnect '+k.name+'?':'Replace the old '+k.name+' key?'))return;
+      clearAssistantKey();holder.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try{
+        const r=await api(assistantPath,{method:'PATCH',body:{name:k.name,action}});
+        renderAssistantKeys(r.keys);
+        if(r.key){$('#assistantKey').value=r.key;$('#assistantReveal').hidden=false;$('#assistantStatus').textContent=k.name+' key generated. Copy it once.';}
+        else $('#assistantStatus').textContent=k.name+' disconnected.';
+      }catch(err){$('#assistantStatus').textContent=err.message;renderAssistantKeys(keys);}
+    };
+    issue.addEventListener('click',()=>change('issue'));revoke.addEventListener('click',()=>change('revoke'));
+    return el('div',{},el('p',{textContent:k.name+' · '+(k.active?'Key issued':'Not connected')+(k.last_used_at?' · Last used '+central.format(new Date(k.last_used_at)):'')}),issue,' ',revoke);
+  }));
+}
+async function loadAssistantKeys(){
+  if(!$('#assistantRows'))return;
+  try{renderAssistantKeys((await api(assistantPath)).keys);}catch(err){$('#assistantStatus').textContent=err.message;}
+}
