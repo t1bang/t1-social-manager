@@ -103,7 +103,7 @@ R&amp;B</textarea></label>
 </section>
 
 <section class="view" data-view="accounts" id="view-accounts">
-<section id="accounts" class="panel"><h2>Accounts and publishing</h2><ul id="setupList" class="checklist"></ul>
+<section class="panel" id="assistantConnections"><h2>AI assistant connections</h2><p class="muted">Connect once from a compatible assistant. It can read the schedule and save drafts, but cannot approve or publish posts.</p><p>Connector URL: <code>https://social.t1entertainment.com/api/mcp</code></p><div id="assistantRows"></div><p id="assistantStatus" role="status"></p><div id="assistantReveal" hidden><label for="assistantKey">One-time key — copy directly into your assistant’s secure connector settings, never into a chat.</label><input id="assistantKey" type="password" readonly autocomplete="off"><button type="button" id="assistantCopy">Copy key</button> <button type="button" id="assistantHide">Done</button></div><p class="muted">Claude: add a custom web connector, choose API key and Authorization: Bearer. ChatGPT and Muse support depends on plan and connector authentication.</p></section><section id="accounts" class="panel"><h2>Accounts and publishing</h2><ul id="setupList" class="checklist"></ul>
 <p><a id="connectMeta" href="./api/meta/login">Connect Meta (Facebook Pages and Instagram)</a></p>
 <table><thead><tr><th>Platform</th><th>Account</th><th>Posts for brands</th></tr></thead><tbody id="accBody"></tbody></table>
 <button type="button" id="runNow">Run publisher now</button><p id="accStatus" role="status"></p></section></section>
