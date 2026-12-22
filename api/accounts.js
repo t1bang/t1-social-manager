@@ -3,7 +3,20 @@
 // but each brand has at most one account per platform.
 import {route, send} from '../lib/http.mjs';
 import {liveSwitch} from '../lib/meta.mjs';
-export default route(async ({req, res, db, body}) => {
+import {ASSISTANTS,listAssistantKeys,issueAssistantKey,revokeAssistantKey} from '../lib/assistant-keys.mjs';
+export default route(async ({req, res, db, body, admin}) => {
+  if (req.query?.assistantKeys==='1') {
+    if (req.method==='GET') return send(res,200,{keys:await listAssistantKeys(db)});
+    if (!ASSISTANTS.includes(body.name) || !['issue','revoke'].includes(body.action)) return send(res,400,{error:'Choose a valid assistant and action.'});
+    // Only the production dashboard may mint or revoke credentials. Preview deployments can share production data.
+    if (process.env.VERCEL_ENV && process.env.VERCEL_ENV!=='production') return send(res,403,{error:'Open the production dashboard to manage assistant connections.'});
+    if (body.action==='revoke') {
+      await revokeAssistantKey(db,body.name);
+      return send(res,200,{keys:await listAssistantKeys(db)});
+    }
+    const key=await issueAssistantKey(db,body.name,admin.id);
+    return send(res,200,{key,keys:await listAssistantKeys(db)});
+  }
   if (req.method === 'PATCH') {
     const [a] = await db.query('SELECT id, platform FROM social_accounts WHERE id = $1', [/^[0-9a-f-]{36}$/i.test(String(body.id)) ? body.id : '00000000-0000-0000-0000-000000000000']);
     if (!a) return send(res, 404, {error: 'Account not found.'});
